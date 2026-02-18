@@ -11,4 +11,5 @@ export { TbPersona } from './TbPersona.interface';
 export { TbUsuario } from './TbUsuario.interface';
 export { TbTipoParticipante } from './TbTipoParticipante.interface';
 export { TbEventoFormatoCertificadoId } from './TbEventoFormatoCertificadoId';
+export { TbRol } from './TbRol.interface';
 export { ApiResponse } from './ApiResponse';

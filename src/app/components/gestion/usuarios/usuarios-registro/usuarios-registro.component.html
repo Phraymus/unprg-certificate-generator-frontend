@@ -13,7 +13,7 @@
   </mat-card-header>
 
   <mat-card-content class="b-t-1">
-    <form [formGroup]="usuarioForm" (ngSubmit)="onSubmit()" class="usuario-form">
+    <form [formGroup]="usuarioForm" (ngSubmit)="onSubmit()" autocomplete="off" class="usuario-form">
 
       <!-- Sección: Datos de Usuario -->
       <div class="section-header">
@@ -142,6 +142,44 @@
                    [readonly]="isReadOnlyMode">
             <mat-error *ngIf="f['telefono'].touched && f['telefono'].errors && !isReadOnlyMode">
               {{ getErrorMessage('telefono') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Sección: Privilegios -->
+      <div class="section-header mt-4">
+        <h3 class="section-title">
+          <mat-icon>security</mat-icon>
+          Privilegios
+        </h3>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Rol</mat-label>
+            <mat-select formControlName="idtbRol" [disabled]="isEditMode || isReadOnlyMode">
+              <mat-option value="">Seleccione un rol</mat-option>
+              <mat-option *ngFor="let rol of roles" [value]="rol.id">
+                {{ rol.codigo }} - {{ rol.nombre }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="f['idtbRol'].touched && f['idtbRol'].errors && !isReadOnlyMode">
+              {{ getErrorMessage('idtbRol') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Estado</mat-label>
+            <mat-select formControlName="estado" [disabled]="isReadOnlyMode">
+              <mat-option value="1">Activo</mat-option>
+              <mat-option value="0">Inactivo</mat-option>
+            </mat-select>
+            <mat-error *ngIf="f['estado'].touched && f['estado'].errors && !isReadOnlyMode">
+              {{ getErrorMessage('estado') }}
             </mat-error>
           </mat-form-field>
         </div>

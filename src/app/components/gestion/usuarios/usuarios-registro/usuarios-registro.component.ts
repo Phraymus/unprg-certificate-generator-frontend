@@ -7,8 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
-import { TbUsuario } from "~shared/interfaces";
-import { TbUsuarioService } from "app/services";
+import {TbRol, TbUsuario} from "~shared/interfaces";
+import {TbRolService, TbUsuarioService} from "app/services";
+import {MatOption} from "@angular/material/core";
+import {MatSelect} from "@angular/material/select";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -31,7 +33,9 @@ interface DialogData {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    MatOption,
+    MatSelect
   ],
   templateUrl: './usuarios-registro.component.html',
   styleUrl: './usuarios-registro.component.scss'
@@ -40,11 +44,13 @@ export class UsuariosRegistroComponent implements OnInit {
   private _formBuilder: FormBuilder = inject(FormBuilder);
   private _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
   private _dialogRef: MatDialogRef<UsuariosRegistroComponent> = inject(MatDialogRef<UsuariosRegistroComponent>);
+  private readonly _tbRolService: TbRolService = inject(TbRolService);
 
   usuarioForm!: FormGroup;
   isLoading = false;
   isEditMode = false;
   isReadOnlyMode = false;
+  roles: TbRol[] = [];
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.isEditMode = this.data.action === 'Editar';
@@ -61,6 +67,10 @@ export class UsuariosRegistroComponent implements OnInit {
     if (this.isReadOnlyMode) {
       this.usuarioForm.disable();
     }
+
+    this._tbRolService.findAll().subscribe(response=>{
+      this.roles = response;
+    })
   }
 
   private initializeForm() {
@@ -81,7 +91,9 @@ export class UsuariosRegistroComponent implements OnInit {
       apellidoMaterno: [''],
       dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
       email: ['', [Validators.required, Validators.email]],
-      telefono: ['', [Validators.pattern(/^\d{9}$/)]]
+      telefono: ['', [Validators.pattern(/^\d{9}$/)]],
+      idtbRol: ['', [Validators.required]],
+      estado: ['1', [Validators.required]], // Default: 1 = Activo
     }, {
       validators: this.passwordMatchValidator
     });
@@ -119,7 +131,9 @@ export class UsuariosRegistroComponent implements OnInit {
         apellidoMaterno: usuario.tbPersona?.apellidoMaterno || '',
         dni: usuario.tbPersona?.dni || '',
         email: usuario.tbPersona?.email || '',
-        telefono: usuario.tbPersona?.telefono || ''
+        telefono: usuario.tbPersona?.telefono || '',
+        estado: usuario.estado || '1',
+        idtbRol: usuario.tbRol?.id || ''
       });
     }
   }
@@ -146,6 +160,12 @@ export class UsuariosRegistroComponent implements OnInit {
       if (formData.clave) {
         usuarioData.clave = formData.clave;
       }
+
+      usuarioData.tbRol= {
+        id: formData.idtbRol
+      }
+
+      usuarioData.estado = formData.estado;
 
       if (this.isEditMode) {
         usuarioData.id = this.data.usuario.id;

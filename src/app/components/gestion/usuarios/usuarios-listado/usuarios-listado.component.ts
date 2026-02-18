@@ -7,6 +7,7 @@ import { TbUsuario } from "~shared/interfaces";
 import { MatDialog } from "@angular/material/dialog";
 import { UsuariosRegistroComponent } from "app/components/gestion/usuarios/usuarios-registro/usuarios-registro.component";
 import { MatSnackBar } from '@angular/material/snack-bar';
+import {EstadoGenericoEnum, stringAEnumGenerico, valueAStringEnumGenerico} from "~shared/enums/EstadoGenericoEnum";
 
 @Component({
   selector: 'app-usuarios-listado',
@@ -28,7 +29,7 @@ export class UsuariosListadoComponent implements OnInit {
   rowData: TbUsuario[] = [];
 
   colDefs: ColDef[] = [
-    { field: "usuario", headerName: "Usuario" },
+    { field: "usuario", headerName: "Usuario", pinned: 'left'},
     { field: "tbPersona.nombres", headerName: "Nombres" },
     {
       field: "apellidos",
@@ -41,7 +42,17 @@ export class UsuariosListadoComponent implements OnInit {
     },
     { field: "tbPersona.dni", headerName: "DNI" },
     { field: "tbPersona.email", headerName: "Email" },
-    { field: "tbPersona.telefono", headerName: "Teléfono" }
+    { field: "tbPersona.telefono", headerName: "Teléfono" },
+    {
+      field: "estado",
+      headerName: "Estado",
+      cellRenderer: (params: any) => {
+        const estado = stringAEnumGenerico(valueAStringEnumGenerico(params.value));
+        const colorClass = estado === EstadoGenericoEnum.Activo ? 'text-success' :'text-danger';
+        return `<span class="${colorClass} fw-bold">${valueAStringEnumGenerico(params.value)}</span>`;
+      },
+    },
+    { field: "tbRol.nombre", headerName: "Rol", pinned: 'left' }
   ];
 
   ngOnInit(): void {
@@ -92,8 +103,6 @@ export class UsuariosListadoComponent implements OnInit {
   }
 
   onEdit(rowData: TbUsuario) {
-    console.log('Editando registro:', rowData);
-
     const data = {
       action: 'Editar' as const,
       title: 'Editar Usuario',
@@ -119,9 +128,6 @@ export class UsuariosListadoComponent implements OnInit {
   }
 
   onView(rowData: TbUsuario) {
-    console.log('Viendo detalles:', rowData);
-
-    // Crear un modal de solo lectura para ver detalles
     const data = {
       action: 'Ver' as const,
       title: 'Detalles del Usuario',
@@ -137,43 +143,7 @@ export class UsuariosListadoComponent implements OnInit {
     });
   }
 
-  onDownload(rowData: TbUsuario) {
-    console.log('Descargando:', rowData);
-
-    try {
-      // Preparar datos para exportar
-      const exportData = {
-        usuario: rowData.usuario || '',
-        nombres: rowData.tbPersona?.nombres || '',
-        apellidoPaterno: rowData.tbPersona?.apellidoPaterno || '',
-        apellidoMaterno: rowData.tbPersona?.apellidoMaterno || '',
-        dni: rowData.tbPersona?.dni || '',
-        email: rowData.tbPersona?.email || '',
-        telefono: rowData.tbPersona?.telefono || ''
-      };
-
-      const dataStr = JSON.stringify(exportData, null, 2);
-      const dataBlob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(dataBlob);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `usuario_${rowData.usuario}_${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Datos del usuario descargados exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al descargar:', error);
-      this.showMessage('Error al descargar los datos', 'error');
-    }
-  }
-
   onDelete(rowData: TbUsuario) {
-    console.log('Eliminando:', rowData);
-
     const nombreCompleto = `${rowData.tbPersona?.nombres || ''} ${rowData.tbPersona?.apellidoPaterno || ''}`.trim();
     const confirmMessage = `¿Estás seguro de eliminar al usuario "${rowData.usuario}" (${nombreCompleto})?`;
 
@@ -201,54 +171,5 @@ export class UsuariosListadoComponent implements OnInit {
     };
 
     this._snackBar.open(message, 'Cerrar', config);
-  }
-
-  // Métodos adicionales para controlar el grid personalizado
-  private clearGridFilter() {
-    // Acceder al componente hijo si necesitas control adicional
-    // this.agGridCustom.clearFilter();
-  }
-
-  private exportGridData() {
-    try {
-      // Exportar todos los datos a CSV
-      const csvData = this.rowData.map(usuario => ({
-        Usuario: usuario.usuario || '',
-        Nombres: usuario.tbPersona?.nombres || '',
-        'Apellido Paterno': usuario.tbPersona?.apellidoPaterno || '',
-        'Apellido Materno': usuario.tbPersona?.apellidoMaterno || '',
-        DNI: usuario.tbPersona?.dni || '',
-        Email: usuario.tbPersona?.email || '',
-        Teléfono: usuario.tbPersona?.telefono || ''
-      }));
-
-      const headers = Object.keys(csvData[0]);
-      const csvContent = [
-        headers.join(','),
-        ...csvData.map(row => headers.map(header => `"${row[header as keyof typeof row] || ''}"`).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `usuarios_${new Date().toISOString().split('T')[0]}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Lista de usuarios exportada exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al exportar:', error);
-      this.showMessage('Error al exportar los datos', 'error');
-    }
-  }
-
-  private refreshGridData() {
-    this.loadUsuarios();
-  }
-
-  // Método público para exportar desde el template si lo necesitas
-  public exportarUsuarios() {
-    this.exportGridData();
   }
 }
