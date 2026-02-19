@@ -10,7 +10,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {MenuOption} from "~shared/classes/ActionButtonsComponent";
 import {
   ParticipantesListadoComponent
-} from "app/components/gestion/eventos/eventos-registro/participantes/participantes-listado/participantes-listado.component";
+} from "app/components/gestion/eventos/eventos-listado/participantes/participantes-listado/participantes-listado.component";
 import {
   AsignarFormatoListadoComponent
 } from "app/components/gestion/eventos/eventos-listado/asignar-formato/asignar-formato-listado/asignar-formato-listado.component";
@@ -35,45 +35,8 @@ export class EventosListadoComponent implements OnInit {
   rowData: TbEvento[] = [];
 
   colDefs: ColDef[] = [
-    {field: "codigo", headerName: "Código", width: 120},
-    {field: "nombre", headerName: "Nombre del Evento", flex: 1},
-    {
-      field: "fechaInicio",
-      headerName: "Fecha Inicio",
-      width: 140,
-      valueFormatter: (params) => {
-        if (params.value) {
-          return new Date(params.value).toLocaleDateString('es-ES');
-        }
-        return '';
-      }
-    },
-    {
-      field: "fechaFin",
-      headerName: "Fecha Fin",
-      width: 140,
-      valueFormatter: (params) => {
-        if (params.value) {
-          return new Date(params.value).toLocaleDateString('es-ES');
-        }
-        return '';
-      }
-    },
-    {
-      field: "duracion",
-      headerName: "Duración",
-      width: 100,
-      valueGetter: (params) => {
-        if (params.data?.fechaInicio && params.data?.fechaFin) {
-          const inicio = new Date(params.data.fechaInicio);
-          const fin = new Date(params.data.fechaFin);
-          const diffTime = Math.abs(fin.getTime() - inicio.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          return `${diffDays} día${diffDays !== 1 ? 's' : ''}`;
-        }
-        return '';
-      }
-    },
+    {field: "codigo", headerName: "Código", width: 120, minWidth: 120, pinned: 'left'},
+    {field: "nombre", headerName: "Nombre del Evento", width:500, minWidth: 700, flex: 1},
     {
       field: "estado",
       headerName: "Estado",
@@ -110,6 +73,43 @@ export class EventosListadoComponent implements OnInit {
           default:
             return {color: '#757575', fontStyle: 'italic'};
         }
+      }
+    },
+    {
+      field: "fechaInicio",
+      headerName: "Fecha Inicio",
+      width: 140,
+      valueFormatter: (params) => {
+        if (params.value) {
+          return new Date(params.value).toLocaleDateString('es-ES');
+        }
+        return '';
+      }
+    },
+    {
+      field: "fechaFin",
+      headerName: "Fecha Fin",
+      width: 140,
+      valueFormatter: (params) => {
+        if (params.value) {
+          return new Date(params.value).toLocaleDateString('es-ES');
+        }
+        return '';
+      }
+    },
+    {
+      field: "duracion",
+      headerName: "Duración",
+      width: 100,
+      valueGetter: (params) => {
+        if (params.data?.fechaInicio && params.data?.fechaFin) {
+          const inicio = new Date(params.data.fechaInicio);
+          const fin = new Date(params.data.fechaFin);
+          const diffTime = Math.abs(fin.getTime() - inicio.getTime());
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          return `${diffDays} día${diffDays !== 1 ? 's' : ''}`;
+        }
+        return '';
       }
     }
   ];

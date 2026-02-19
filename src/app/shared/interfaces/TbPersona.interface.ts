@@ -4,6 +4,7 @@ export interface TbPersona {
   apellidoPaterno?: string;
   apellidoMaterno?: string;
   dni?: string;
+  codigoEstudiante?: string;
   telefono?: string;
   email?: string;
 }

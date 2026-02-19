@@ -64,7 +64,6 @@
                    formControlName="fechaInicio"
                    placeholder="Seleccione fecha de inicio"
                    [readonly]="isReadOnlyMode"
-                   [min]="minDate"
                    (dateChange)="onStartDateChange()">
             <mat-datepicker-toggle matIconSuffix [for]="startPicker" [disabled]="isReadOnlyMode"></mat-datepicker-toggle>
             <mat-datepicker #startPicker [disabled]="isReadOnlyMode"></mat-datepicker>
@@ -87,24 +86,6 @@
             <mat-datepicker #endPicker [disabled]="isReadOnlyMode"></mat-datepicker>
             <mat-error *ngIf="f['fechaFin'].touched && f['fechaFin'].errors && !isReadOnlyMode">
               {{ getErrorMessage('fechaFin') }}
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-
-      <div class="row" *ngIf="f['formatoCertificado'].value">
-        <div class="col-md-12">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Descripción del Formato (Opcional)</mat-label>
-            <textarea matInput
-                      formControlName="descripcionFormato"
-                      placeholder="Descripción específica para este evento (opcional)"
-                      [readonly]="isReadOnlyMode"
-                      rows="3">
-            </textarea>
-            <mat-hint>Puede agregar una descripción específica sobre cómo se utilizará el formato en este evento</mat-hint>
-            <mat-error *ngIf="f['descripcionFormato'].touched && f['descripcionFormato'].errors && !isReadOnlyMode">
-              {{ getErrorMessage('descripcionFormato') }}
             </mat-error>
           </mat-form-field>
         </div>
@@ -140,16 +121,6 @@
                 <div class="col-md-3">
                   <strong>Código:</strong>
                   <span class="ms-2 text-uppercase fw-bold">{{ f['codigo'].value || 'Sin asignar' }}</span>
-                </div>
-                <div class="col-md-3">
-                  <strong>Formato:</strong>
-                  <span class="ms-2"
-                        [ngClass]="{
-                          'text-success fw-bold': f['formatoCertificado'].value,
-                          'text-warning': !f['formatoCertificado'].value
-                        }">
-                    {{ f['formatoCertificado'].value ? 'Asignado' : 'Sin asignar' }}
-                  </span>
                 </div>
               </div>
             </div>

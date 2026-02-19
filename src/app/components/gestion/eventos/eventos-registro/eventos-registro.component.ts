@@ -14,7 +14,7 @@ import {TbEvento, TbFormatoCertificado, TbEventoFormatoCertificado} from "~share
 import {TbEventoService, TbFormatoCertificadoService, TbEventoFormatoCertificadoService} from "app/services";
 import {
   ParticipantesListadoComponent
-} from "app/components/gestion/eventos/eventos-registro/participantes/participantes-listado/participantes-listado.component";
+} from "app/components/gestion/eventos/eventos-listado/participantes/participantes-listado/participantes-listado.component";
 import {forkJoin} from 'rxjs';
 
 interface DialogData {
@@ -49,12 +49,10 @@ interface DialogData {
   providers: [],
 })
 export class EventosRegistroComponent implements OnInit {
-  private _formBuilder: FormBuilder = inject(FormBuilder);
-  private _tbEventoService: TbEventoService = inject(TbEventoService);
-  private _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
-  private _tbEventoFormatoCertificadoService: TbEventoFormatoCertificadoService = inject(TbEventoFormatoCertificadoService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _dialogRef: MatDialogRef<EventosRegistroComponent> = inject(MatDialogRef<EventosRegistroComponent>);
+  private readonly _formBuilder: FormBuilder = inject(FormBuilder);
+  private readonly _tbEventoService: TbEventoService = inject(TbEventoService);
+  private readonly _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
+  private readonly _dialogRef: MatDialogRef<EventosRegistroComponent> = inject(MatDialogRef<EventosRegistroComponent>);
 
   eventoForm!: FormGroup;
   isLoading = false;
@@ -64,7 +62,6 @@ export class EventosRegistroComponent implements OnInit {
 
   // Lista de formatos disponibles
   formatosDisponibles: TbFormatoCertificado[] = [];
-  eventoFormatoActual: TbEventoFormatoCertificado | null = null;
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.isEditMode = this.data.action === 'Editar';
@@ -90,8 +87,6 @@ export class EventosRegistroComponent implements OnInit {
       nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       fechaInicio: ['', [Validators.required]],
       fechaFin: ['', [Validators.required]],
-      formatoCertificado: [''], // Campo para el formato de certificado
-      descripcionFormato: ['', [Validators.maxLength(200)]] // Campo para descripción del formato
     }, {
       validators: this.dateRangeValidator
     });
@@ -174,7 +169,10 @@ export class EventosRegistroComponent implements OnInit {
 
   private createEvento(eventoData: TbEvento) {
     this._tbEventoService.insert(eventoData).subscribe({
-      next: (evento) => {},
+      next: (evento) => {
+        this.isLoading = false;
+        this._dialogRef.close({success: true, data: evento, action: 'create'});
+      },
       error: (error) => {
         this.isLoading = false;
         console.error('Error al crear evento:', error);
@@ -183,7 +181,16 @@ export class EventosRegistroComponent implements OnInit {
   }
 
   private updateEvento(eventoData: TbEvento) {
-    this._tbEventoService.update(eventoData).subscribe();
+    this._tbEventoService.update(eventoData).subscribe({
+      next: (evento) => {
+        this.isLoading = false;
+        this._dialogRef.close({success: true, data: evento, action: 'update'});
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error al editar el evento:', error);
+      }
+    });
   }
 
   private markFormGroupTouched() {

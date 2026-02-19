@@ -3,14 +3,14 @@ import {AgGridAngularCustomComponent} from "~shared/components/ag-grid-angular-c
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {ColDef} from "ag-grid-community";
 import {TbParticipanteService, TbCertificateService} from "app/services";
-import {TbEvento, TbParticipante} from "~shared/interfaces";
+import {TbEvento, TbParticipante} from "~interfaces/index";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {
   ParticipantesRegistroComponent
-} from "app/components/gestion/eventos/eventos-registro/participantes/participantes-registro/participantes-registro.component";
+} from "app/components/gestion/eventos/eventos-listado/participantes/participantes-registro/participantes-registro.component";
 import {
   EstadoParticipanteEnum,
   stringAEnumParticipante,
@@ -164,7 +164,7 @@ export class ParticipantesListadoComponent implements OnInit {
     };
 
     const dialogRef = this._matDialog.open(ParticipantesRegistroComponent, {
-      width: '800px',
+      width: '1300px',
       maxWidth: '95vw',
       maxHeight: '90vh',
       data,

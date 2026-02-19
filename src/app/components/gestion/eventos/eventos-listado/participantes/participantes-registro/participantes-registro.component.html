@@ -15,7 +15,8 @@
     </mat-card-title>
   </mat-card-header>
 
-  <mat-card-content class="b-t-1">
+  <mat-card-content style="margin-top: -30px;">
+
     <form [formGroup]="participanteForm" (ngSubmit)="onSubmit()" class="participante-form">
 
       <!-- Sección: Selección/Datos de Persona -->
@@ -59,18 +60,19 @@
       </div>
 
       <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>DNI</mat-label>
-            <input matInput formControlName="dni" placeholder="12345678" maxlength="8"
+            <input matInput formControlName="dni" placeholder="Ingrese número de DNI" maxlength="8"
                    [readonly]="isReadOnlyMode || (isEditMode && personaExistente)">
             <mat-error *ngIf="f['dni'].touched && f['dni'].errors && !isReadOnlyMode">
               {{ getErrorMessage('dni') }}
             </mat-error>
           </mat-form-field>
         </div>
-
-        <div class="col-md-6">
+      </div>
+      <div class="row">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Nombres</mat-label>
             <input matInput formControlName="nombres" placeholder="Ingrese nombres"
@@ -80,10 +82,8 @@
             </mat-error>
           </mat-form-field>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Apellido Paterno</mat-label>
             <input matInput formControlName="apellidoPaterno" placeholder="Ingrese apellido paterno"
@@ -94,17 +94,15 @@
           </mat-form-field>
         </div>
 
-        <div class="col-md-6">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Apellido Materno</mat-label>
             <input matInput formControlName="apellidoMaterno" placeholder="Ingrese apellido materno"
                    [readonly]="isReadOnlyMode">
           </mat-form-field>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Email</mat-label>
             <input matInput type="email" formControlName="email" placeholder="usuario@ejemplo.com"
@@ -114,14 +112,28 @@
             </mat-error>
           </mat-form-field>
         </div>
+      </div>
 
-        <div class="col-md-6">
+      <div class="row">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Teléfono</mat-label>
             <input matInput formControlName="telefono" placeholder="987654321" maxlength="9"
                    [readonly]="isReadOnlyMode">
             <mat-error *ngIf="f['telefono'].touched && f['telefono'].errors && !isReadOnlyMode">
               {{ getErrorMessage('telefono') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código del estudiante (opcional)</mat-label>
+            <input matInput placeholder="Ingrese código del estudiante" maxlength="7"
+                   formControlName="codigoEstudiante"
+                   [readonly]="isReadOnlyMode">
+            <mat-error *ngIf="f['codigoEstudiante'].touched && f['codigoEstudiante'].errors && !isReadOnlyMode">
+              {{ getErrorMessage('codigoEstudiante') }}
             </mat-error>
           </mat-form-field>
         </div>
@@ -136,7 +148,7 @@
       </div>
 
       <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Tipo de participante</mat-label>
             <mat-select formControlName="tipoParticipante" [disabled]="isReadOnlyMode">
@@ -149,7 +161,7 @@
             </mat-error>
           </mat-form-field>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Estado</mat-label>
             <mat-select formControlName="estado" [disabled]="isReadOnlyMode">
@@ -164,7 +176,7 @@
           </mat-form-field>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Fecha de Inscripción</mat-label>
             <input matInput formControlName="fechaInscripcion"
@@ -178,10 +190,8 @@
             </mat-error>
           </mat-form-field>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Nota (0-20)</mat-label>
             <input matInput type="number" formControlName="nota"
@@ -278,22 +288,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Info del evento -->
-      <div class="evento-resumen mt-4">
-        <mat-card class="evento-card">
-          <mat-card-content>
-            <h4><mat-icon>event</mat-icon> Información del Evento</h4>
-            <div class="evento-details">
-              <p><strong>Código:</strong> {{ data.evento.codigo }}</p>
-              <p><strong>Nombre:</strong> {{ data.evento.nombre }}</p>
-              <p><strong>Fecha Inicio:</strong> {{ data.evento.fechaInicio | date:'dd/MM/yyyy' }}</p>
-              <p><strong>Fecha Fin:</strong> {{ data.evento.fechaFin | date:'dd/MM/yyyy' }}</p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      </div>
-
     </form>
   </mat-card-content>
 

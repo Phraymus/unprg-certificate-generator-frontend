@@ -11,7 +11,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatNativeDateModule} from '@angular/material/core';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {CommonModule} from '@angular/common';
-import {TbParticipante, TbPersona, TbEvento, TbTipoParticipante} from "~shared/interfaces";
+import {TbParticipante, TbPersona, TbEvento, TbTipoParticipante} from "~interfaces/index";
 import {TbParticipanteService, TbPersonaService, TbTipoParticipanteService} from "app/services";
 import {Observable, of} from 'rxjs';
 import {startWith, debounceTime, distinctUntilChanged, switchMap, catchError} from 'rxjs/operators';
@@ -112,12 +112,13 @@ export class ParticipantesRegistroComponent implements OnInit {
       personaBusqueda: [''],
 
       // Datos de persona
-      dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      dni: ['', [Validators.required,  Validators.minLength(8), Validators.maxLength(8),  Validators.pattern(/^\d{8}$/)]],
+      codigoEstudiante: ['', [Validators.minLength(7), Validators.maxLength(7)]],
       nombres: ['', [Validators.required, Validators.minLength(2)]],
       apellidoPaterno: ['', [Validators.required, Validators.minLength(2)]],
-      apellidoMaterno: [''],
+      apellidoMaterno: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      telefono: ['', [Validators.pattern(/^\d{9}$/)]],
+      telefono: ['', [Validators.required, Validators.pattern(/^\d{9}$/)]],
 
       // Datos de participación
       tipoParticipante: ['', [Validators.required]],
