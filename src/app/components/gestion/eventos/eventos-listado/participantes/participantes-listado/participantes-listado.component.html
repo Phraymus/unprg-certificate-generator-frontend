@@ -22,6 +22,7 @@
       [showAddButton]="true"
       [showDownloadButton]="false"
       [menuOptions]="menuOptions"
+      [disableAdd]="disabledAdd"
       addButtonText="Agregar Participante"
       addButtonClass="m-r-8 bg-primary"
       searchPlaceholder="Buscar participante..."
@@ -40,7 +41,12 @@
     </app-ag-grid-angular-custom>
 
     <ng-template #accionesTpl let-ctx>
-      <button mat-stroked-button type="button" (click)="exportar(ctx)">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="evento.estado!= '3'"
+        (click)="exportar(ctx)"
+      >
         Exportar Zip
       </button>
     </ng-template>
@@ -48,10 +54,10 @@
 
   <mat-card-footer class="p-3">
     <div class="d-flex justify-content-end gap-2">
-    <button mat-stroked-button type="button" (click)="onClose()">
-      <mat-icon>close</mat-icon>
-      Cerrar
-    </button>
+      <button mat-stroked-button type="button" (click)="onClose()">
+        <mat-icon>close</mat-icon>
+        Cerrar
+      </button>
     </div>
   </mat-card-footer>
 </mat-card>

@@ -17,7 +17,6 @@ import {Observable, of} from 'rxjs';
 import {startWith, debounceTime, distinctUntilChanged, switchMap, catchError} from 'rxjs/operators';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {stringAEnumParticipante} from "~shared/enums/EstadoParticipanteEnum";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -161,7 +160,8 @@ export class ParticipantesRegistroComponent implements OnInit {
         estado: participante.estado || 'Activo',
         fechaInscripcion: participante.fechaInscripcion ? new Date(participante.fechaInscripcion) : new Date(),
         nota: participante.nota || '',
-        tipoParticipante: participante?.tbTipoParticipante.id || ''
+        tipoParticipante: participante?.tbTipoParticipante.id || '',
+        codigoEstudiante: participante?.tbPersona?.codigoEstudiante || ''
       });
 
       // Cargar imagen del comprobante si existe
@@ -197,11 +197,12 @@ export class ParticipantesRegistroComponent implements OnInit {
         apellidoPaterno: persona.apellidoPaterno,
         apellidoMaterno: persona.apellidoMaterno,
         email: persona.email,
-        telefono: persona.telefono
+        telefono: persona.telefono,
+        codigoEstudiante: persona.codigoEstudiante
       });
 
       // Hacer readonly los campos de persona cuando se selecciona una existente
-      ['dni', 'nombres', 'apellidoPaterno', 'apellidoMaterno', 'email', 'telefono'].forEach(field => {
+      ['dni', 'nombres', 'apellidoPaterno', 'apellidoMaterno', 'email', 'telefono', 'codigoEstudiante'].forEach(field => {
         this.participanteForm.get(field)?.disable();
       });
     }
@@ -384,7 +385,8 @@ export class ParticipantesRegistroComponent implements OnInit {
         apellidoPaterno: formData.apellidoPaterno,
         apellidoMaterno: formData.apellidoMaterno,
         email: formData.email,
-        telefono: formData.telefono
+        telefono: formData.telefono,
+        codigoEstudiante: formData.codigoEstudiante
       };
 
       // Si es edición y la persona ya existe, mantener el ID
@@ -395,7 +397,7 @@ export class ParticipantesRegistroComponent implements OnInit {
       // Preparar datos de participante
       const participanteData: TbParticipante = {
         tbEvento: this.data.evento,
-        tbPersona: this.personaExistente ? this.personaExistenteDto : personaData,
+        tbPersona: this.personaExistente && !this.isEditMode ? this.personaExistenteDto : personaData,
         estado: formData.estado,
         fechaInscripcion: formData.fechaInscripcion ?
           new Date(formData.fechaInscripcion).toISOString().split('T')[0] :
@@ -452,13 +454,10 @@ export class ParticipantesRegistroComponent implements OnInit {
     this._tbParticipanteService.insert(participanteData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.showMessage('Participante registrado exitosamente', 'success');
         this._dialogRef.close({success: true, data: response, action: 'create'});
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al crear participante:', error);
-        this.showMessage('Error al registrar el participante', 'error');
       }
     });
   }
@@ -467,13 +466,10 @@ export class ParticipantesRegistroComponent implements OnInit {
     this._tbParticipanteService.update(participanteData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.showMessage('Participante actualizado exitosamente', 'success');
         this._dialogRef.close({success: true, data: response, action: 'update'});
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al actualizar participante:', error);
-        this.showMessage('Error al actualizar el participante', 'error');
       }
     });
   }

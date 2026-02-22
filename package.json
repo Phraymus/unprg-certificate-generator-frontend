@@ -31,6 +31,7 @@
     "angular-tabler-icons": "^2.7.0",
     "apexcharts": "^3.40.0",
     "bootstrap": "^5.3.3",
+    "date-fns": "^4.1.0",
     "iconify": "^1.4.0",
     "jspdf": "^3.0.2",
     "ng-apexcharts": "^1.7.6",

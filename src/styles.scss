@@ -12,17 +12,52 @@ body {
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
-.snackbar-success {
-  background-color: #4caf50 !important;
-  color: white !important;
+//.snackbar-success {
+//  background-color: #4caf50 !important;
+//  color: white !important;
+//}
+
+//.snackbar-error {
+//  background-color: #f44336 !important;
+//  color: white !important;
+//}
+//
+//.snackbar-info {
+//  background-color: #2196f3 !important;
+//  color: white !important;
+//}
+//
+//.snackbar-success {
+//  background: white !important;  // o el color que uses
+//  color: #333 !important;
+//}
+
+.toast-panel-success,
+.toast-panel-error,
+.toast-panel-warning,
+.toast-panel-info {
+  &.mat-mdc-snack-bar-container {
+    --mdc-snackbar-container-color: transparent;
+    --mdc-snackbar-supporting-text-color: black;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 20px !important;
+
+    .mdc-snackbar__surface {
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      min-width: unset !important;
+      max-width: unset !important;
+    }
+
+    .mat-mdc-snack-bar-label {
+      padding: 0 !important;
+    }
+  }
 }
 
-.snackbar-error {
-  background-color: #f44336 !important;
-  color: white !important;
-}
 
-.snackbar-info {
-  background-color: #2196f3 !important;
-  color: white !important;
+.text-purple {
+  color: purple !important;
 }

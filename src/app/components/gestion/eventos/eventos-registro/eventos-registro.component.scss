@@ -274,3 +274,33 @@ mat-select {
     margin: 0.5rem;
   }
 }
+
+/* FIX checkbox Angular Material (MDC) */
+:host ::ng-deep .mat-mdc-checkbox {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1; /* evita que se desplace raro */
+}
+
+:host ::ng-deep .mat-mdc-checkbox .mdc-form-field {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+:host ::ng-deep .mat-mdc-checkbox .mdc-checkbox {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+:host ::ng-deep .mat-mdc-checkbox .mdc-label {
+  margin-left: 8px;
+}
+
+:host ::ng-deep .mat-mdc-checkbox .mdc-checkbox__background {
+  border-width: 2px;
+  border-style: solid;
+  border-color: rgba(0, 0, 0, 0.6);
+  background: transparent;
+}

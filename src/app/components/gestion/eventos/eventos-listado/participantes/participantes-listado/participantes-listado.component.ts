@@ -2,7 +2,7 @@ import {Component, inject, Inject, OnInit} from '@angular/core';
 import {AgGridAngularCustomComponent} from "~shared/components/ag-grid-angular-custom/ag-grid-angular-custom.component";
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {ColDef} from "ag-grid-community";
-import {TbParticipanteService, TbCertificateService} from "app/services";
+import {TbCertificateService, TbParticipanteService} from "app/services";
 import {TbEvento, TbParticipante} from "~interfaces/index";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -17,6 +17,9 @@ import {
   valueAStringParticipante
 } from "~shared/enums/EstadoParticipanteEnum";
 import {MenuOption} from "~shared/classes/ActionButtonsComponent";
+import {EstadoEventoEnum} from "~shared/enums/EstadoEventoEnum";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 interface ParticipantesDialogData {
   evento: TbEvento;
@@ -38,13 +41,20 @@ interface ParticipantesDialogData {
   styleUrls: ['./participantes-listado.component.scss']
 })
 export class ParticipantesListadoComponent implements OnInit {
-  private _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
-  private _tbCertificateService: TbCertificateService = inject(TbCertificateService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
-  private _dialogRef: MatDialogRef<ParticipantesListadoComponent> = inject(MatDialogRef<ParticipantesListadoComponent>);
+  private readonly _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
+  private readonly _tbCertificateService: TbCertificateService = inject(TbCertificateService);
+  private readonly _matDialog: MatDialog = inject(MatDialog);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _dialogRef: MatDialogRef<ParticipantesListadoComponent> = inject(MatDialogRef<ParticipantesListadoComponent>);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
+
 
   rowData: TbParticipante[] = [];
+
+  disabledAdd = () => this.evento.estado != EstadoEventoEnum.Programado;
+
+  evento: TbEvento;
 
   colDefs: ColDef[] = [
     {
@@ -89,9 +99,10 @@ export class ParticipantesListadoComponent implements OnInit {
       width: 120,
       cellRenderer: (params: any) => {
         const estado = stringAEnumParticipante(valueAStringParticipante(params.value)) || 'Pendiente';
-        const colorClass = estado === EstadoParticipanteEnum.Activo ? 'text-success' :
-          estado === EstadoParticipanteEnum.Inactivo ? 'text-danger' : 'text-warning';
-        return `<span class="${colorClass}">${valueAStringParticipante(params.value)}</span>`;
+        const colorClass =
+          estado === EstadoParticipanteEnum.Activo ? 'text-success' :
+          estado === EstadoParticipanteEnum.Inactivo ? 'text-danger' :estado=== EstadoParticipanteEnum.Completado? 'text-purple' : 'text-warning';
+        return `<span class="${colorClass} font-weight-bold"> <strong>${valueAStringParticipante(params.value)}</strong> </span>`;
       }
     },
     {
@@ -119,12 +130,22 @@ export class ParticipantesListadoComponent implements OnInit {
   ];
 
   menuOptions: MenuOption[] = [
-    {label: 'Descargar Certificado en formato WORD', icon: 'download', action: "downloadWord"},
-    {label: 'Descargar Certificado en formato PDF', icon: 'picture_as_pdf', action: "downloadPdf"},
+    {
+      label: 'Descargar Certificado en formato WORD',
+      icon: 'download',
+      action: "downloadWord",
+      disabled: (rowData) => this.evento.estado !== EstadoEventoEnum.Finalizado || rowData.estado !== EstadoParticipanteEnum.Activo,
+    },
+    {
+      label: 'Descargar Certificado en formato PDF',
+      icon: 'picture_as_pdf',
+      action: "downloadPdf",
+      disabled: (rowData) => this.evento.estado !== EstadoEventoEnum.Finalizado || rowData.estado !== EstadoParticipanteEnum.Activo,
+    },
   ];
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: ParticipantesDialogData) {
-    console.log(data);
+    this.evento = data.evento;
   }
 
   ngOnInit(): void {
@@ -139,15 +160,13 @@ export class ParticipantesListadoComponent implements OnInit {
         this.rowData = res;
       },
       error: (error) => {
-        console.error('Error al cargar participantes:', error);
-        this.showMessage('Error al cargar los participantes', 'error');
+        this._toastUtilService.error('Error al cargar los participantes');
       }
     });
   }
 
   // Eventos del grid
   onGridReady(event: any) {
-    console.log('Grid listo:', event);
   }
 
   // Eventos de los botones
@@ -174,7 +193,7 @@ export class ParticipantesListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'create') {
-          this.showMessage('Participante registrado exitosamente', 'success');
+          this._toastUtilService.success('Participante registrado exitosamente');
           this.loadParticipantes();
         }
       }
@@ -182,8 +201,6 @@ export class ParticipantesListadoComponent implements OnInit {
   }
 
   onEdit(rowData: TbParticipante) {
-    console.log('Editando participante:', rowData);
-
     const data = {
       action: 'Editar' as const,
       title: 'Editar Participante',
@@ -192,7 +209,7 @@ export class ParticipantesListadoComponent implements OnInit {
     };
 
     const dialogRef = this._matDialog.open(ParticipantesRegistroComponent, {
-      width: '800px',
+      width: '1300px',
       maxWidth: '95vw',
       maxHeight: '90vh',
       data,
@@ -202,7 +219,7 @@ export class ParticipantesListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'update') {
-          this.showMessage('Participante actualizado exitosamente', 'success');
+          this._toastUtilService.success('Participante actualizado exitosamente');
           this.loadParticipantes();
         }
       }
@@ -210,8 +227,6 @@ export class ParticipantesListadoComponent implements OnInit {
   }
 
   onView(rowData: TbParticipante) {
-    console.log('Viendo detalles:', rowData);
-
     const data = {
       action: 'Ver' as const,
       title: 'Detalles del Participante',
@@ -229,16 +244,14 @@ export class ParticipantesListadoComponent implements OnInit {
   }
 
   async onDownload(rowData: TbParticipante) {
-    console.log('Generando certificado Word para:', rowData);
-
     if (!rowData.tbPersona?.id || !rowData.tbEvento?.id) {
-      this.showMessage('Datos del participante incompletos', 'error');
+      this._toastUtilService.error('Datos del participante incompletos');
       return;
     }
 
     try {
       // Mostrar mensaje de carga
-      this.showMessage('Generando certificado Word...', 'info');
+      this._toastUtilService.info('Generando certificado Word...');
 
       // Llamar al servicio para generar y descargar el certificado Word
       await this._tbCertificateService.downloadCertificate(
@@ -247,11 +260,9 @@ export class ParticipantesListadoComponent implements OnInit {
         rowData
       );
 
-      this.showMessage('Certificado Word generado y descargado exitosamente', 'success');
+      this._toastUtilService.success('Certificado Word generado y descargado exitosamente');
 
     } catch (error: any) {
-      console.error('Error al generar certificado Word:', error);
-
       // Manejar diferentes tipos de errores
       let errorMessage = 'Error al generar el certificado Word';
 
@@ -265,21 +276,20 @@ export class ParticipantesListadoComponent implements OnInit {
         errorMessage = error.error.message;
       }
 
-      this.showMessage(errorMessage, 'error');
+      this._toastUtilService.error(errorMessage);
     }
   }
 
   async onDownloadPdf(rowData: TbParticipante) {
-    console.log('Generando certificado PDF para:', rowData);
 
     if (!rowData.tbPersona?.id || !rowData.tbEvento?.id) {
-      this.showMessage('Datos del participante incompletos', 'error');
+      this._toastUtilService.error('Datos del participante incompletos');
       return;
     }
 
     try {
       // Mostrar mensaje de carga
-      this.showMessage('Generando certificado PDF...', 'info');
+      this._toastUtilService.info('Generando certificado PDF...');
 
       // Llamar al servicio para generar y descargar el certificado PDF
       await this._tbCertificateService.downloadCertificatePdf(
@@ -288,11 +298,9 @@ export class ParticipantesListadoComponent implements OnInit {
         rowData
       );
 
-      this.showMessage('Certificado PDF generado y descargado exitosamente', 'success');
+      this._toastUtilService.success('Certificado PDF generado y descargado exitosamente');
 
     } catch (error: any) {
-      console.error('Error al generar certificado PDF:', error);
-
       // Manejar diferentes tipos de errores
       let errorMessage = 'Error al generar el certificado PDF';
 
@@ -306,80 +314,32 @@ export class ParticipantesListadoComponent implements OnInit {
         errorMessage = error.error.message;
       }
 
-      this.showMessage(errorMessage, 'error');
+      this._toastUtilService.error(errorMessage);
     }
   }
 
   onDelete(rowData: TbParticipante) {
-    console.log('Eliminando:', rowData);
 
     const nombreCompleto = `${rowData.tbPersona?.nombres || ''} ${rowData.tbPersona?.apellidoPaterno || ''}`.trim();
-    const confirmMessage = `¿Estás seguro de eliminar al participante "${nombreCompleto}" (DNI: ${rowData.tbPersona?.dni})?`;
+    const confirmMessage = this._messageUtilService.confirm('Eliminar participante',`¿Estás seguro de eliminar al participante "${nombreCompleto}" (DNI: ${rowData.tbPersona?.dni})?`)
 
-    if (confirm(confirmMessage)) {
-      this._tbParticipanteService.delete(rowData).subscribe({
-        next: (response) => {
-          this.showMessage('Participante eliminado exitosamente', 'success');
-          this.loadParticipantes();
-        },
-        error: (error) => {
-          console.error('Error al eliminar participante:', error);
-          this.showMessage('Error al eliminar el participante', 'error');
-        }
-      });
-    }
+    confirmMessage.subscribe(res=>{
+      if (res) {
+        this._tbParticipanteService.delete(rowData).subscribe({
+          next: (response) => {
+            this._toastUtilService.success('Participante eliminado exitosamente');
+            this.loadParticipantes();
+          },
+          error: (error) => {
+            this._toastUtilService.error('Error al eliminar el participante');
+          }
+        });
+      }
+    })
   }
 
   onClose() {
     this._dialogRef.close();
-  }
-
-  // Métodos auxiliares
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
-  }
-
-  // Método público para exportar desde el template si lo necesitas
-  public exportarParticipantes() {
-    try {
-      const csvData = this.rowData.map(participante => ({
-        DNI: participante.tbPersona?.dni || '',
-        Nombres: participante.tbPersona?.nombres || '',
-        'Apellido Paterno': participante.tbPersona?.apellidoPaterno || '',
-        'Apellido Materno': participante.tbPersona?.apellidoMaterno || '',
-        Email: participante.tbPersona?.email || '',
-        Teléfono: participante.tbPersona?.telefono || '',
-        Estado: participante.estado || '',
-        'Fecha Inscripción': participante.fechaInscripcion || '',
-        Nota: participante.nota?.toString() || ''
-      }));
-
-      const headers = Object.keys(csvData[0]);
-      const csvContent = [
-        headers.join(','),
-        ...csvData.map(row => headers.map(header => `"${row[header as keyof typeof row] || ''}"`).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `participantes_${this.data.evento.codigo}_${new Date().toISOString().split('T')[0]}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Lista de participantes exportada exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al exportar:', error);
-      this.showMessage('Error al exportar los datos', 'error');
-    }
   }
 
   onMenuAction($event: { action: string; data: any }) {
@@ -395,21 +355,20 @@ export class ParticipantesListadoComponent implements OnInit {
 
   async exportar(ctx: any) {
     if (!this.data.evento?.id) {
-      this.showMessage('No se encontró el ID del evento', 'error');
+      this._toastUtilService.error('No se encontró el ID del evento');
       return;
     }
 
     try {
-      this.showMessage('Generando ZIP de certificados (PDF)...', 'info');
+      this._toastUtilService.info('Generando ZIP de certificados (PDF)...');
 
       await this._tbCertificateService.downloadCertificatesZipPdf(
         this.data.evento.id,
-        { codigo: this.data.evento.codigo }
+        {codigo: this.data.evento.codigo}
       );
 
-      this.showMessage('ZIP descargado exitosamente', 'success');
+      this._toastUtilService.success('ZIP descargado exitosamente');
     } catch (error: any) {
-      console.error('Error al descargar ZIP:', error);
 
       let errorMessage = 'Error al generar el ZIP de certificados';
 
@@ -417,7 +376,7 @@ export class ParticipantesListadoComponent implements OnInit {
       else if (error?.status === 404) errorMessage = 'No se encontraron participantes o formato de certificado';
       else if (error?.status === 500) errorMessage = 'Error interno del servidor al generar el ZIP';
 
-      this.showMessage(errorMessage, 'error');
+      this._toastUtilService.error(errorMessage);
     }
   }
 }

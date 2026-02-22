@@ -1,0 +1,105 @@
+<mat-card class="cardWithShadow modal-card">
+
+  <!-- HEADER -->
+  <mat-card-header class="modal-header" [ngClass]="resolvedHeaderClass">
+    <div class="header-content">
+      <div class="icon-wrapper" [style.background-color]="resolvedColor + '22'">
+        <mat-spinner *ngIf="isLoading" diameter="32" [style.color]="resolvedColor"></mat-spinner>
+        <mat-icon *ngIf="!isLoading" [style.color]="resolvedColor" class="type-icon">
+          {{ resolvedIcon }}
+        </mat-icon>
+      </div>
+      <mat-card-title class="modal-title">{{ config.title }}</mat-card-title>
+    </div>
+    <ng-container *ngIf="config.showCloseButton !== false && !isLoading">
+      <button
+        mat-icon-button
+        type="button"
+        class="close-btn"
+        matTooltip="Cerrar"
+        (click)="onClose()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </ng-container>
+  </mat-card-header>
+
+  <!-- CONTENT -->
+  <mat-card-content class="modal-content">
+
+    <!-- Mensaje principal -->
+    <p *ngIf="config.message && !config.htmlMessage" class="modal-message">
+      {{ config.message }}
+    </p>
+
+    <!-- Mensaje HTML personalizado -->
+    <div *ngIf="config.htmlMessage"
+         class="modal-message"
+         [innerHTML]="config.htmlMessage">
+    </div>
+
+    <!-- Mensaje de loading -->
+    <p *ngIf="isLoading && config.loadingText" class="loading-text">
+      {{ config.loadingText }}
+    </p>
+
+    <!-- Lista de items -->
+    <ul *ngIf="config.list && config.list.length > 0" class="modal-list">
+      <li *ngFor="let item of config.list">
+        <mat-icon class="list-icon" [style.color]="resolvedColor">chevron_right</mat-icon>
+        <span>{{ item }}</span>
+      </li>
+    </ul>
+
+    <!-- Detalle/subtexto -->
+    <div *ngIf="config.detail" class="modal-detail">
+      <mat-icon class="detail-icon">info_outline</mat-icon>
+      <span>{{ config.detail }}</span>
+    </div>
+
+  </mat-card-content>
+
+  <!-- FOOTER CON BOTONES -->
+  <mat-card-footer *ngIf="buttons.length > 0" class="modal-footer">
+    <div class="buttons-container">
+      <ng-container *ngFor="let btn of buttons">
+
+        <ng-container *ngIf="btn.variant === 'flat' || !btn.variant">
+          <button
+            mat-flat-button
+            type="button"
+            [color]="btn.color || 'primary'"
+            [disabled]="btn.disabled === true"
+            (click)="onButtonClick(btn)">
+            <mat-icon *ngIf="btn.icon">{{ btn.icon }}</mat-icon>
+            {{ btn.label }}
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="btn.variant === 'stroked'">
+          <button
+            mat-stroked-button
+            type="button"
+            [color]="btn.color || 'primary'"
+            [disabled]="btn.disabled === true"
+            (click)="onButtonClick(btn)">
+            <mat-icon *ngIf="btn.icon">{{ btn.icon }}</mat-icon>
+            {{ btn.label }}
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="btn.variant === 'icon'">
+          <button
+            mat-icon-button
+            type="button"
+            [color]="btn.color || 'primary'"
+            [disabled]="btn.disabled === true"
+            (click)="onButtonClick(btn)">
+            <mat-icon *ngIf="btn.icon">{{ btn.icon }}</mat-icon>
+          </button>
+        </ng-container>
+
+      </ng-container>
+    </div>
+  </mat-card-footer>
+
+</mat-card>

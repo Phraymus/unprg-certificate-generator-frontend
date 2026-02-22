@@ -14,6 +14,11 @@ import {
 import {
   AsignarFormatoListadoComponent
 } from "app/components/gestion/eventos/eventos-listado/asignar-formato/asignar-formato-listado/asignar-formato-listado.component";
+import {DateUtil} from "~shared/classes/DateUtil";
+import {DateFormat} from "~shared/enums/EnumDateFormat";
+import {EstadoEventoEnum, valueAStringEvento} from "~shared/enums/EstadoEventoEnum";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 @Component({
   selector: 'app-eventos-listado',
@@ -28,47 +33,53 @@ import {
   styleUrl: './eventos-listado.component.scss'
 })
 export class EventosListadoComponent implements OnInit {
-  private _tbEventoService: TbEventoService = inject(TbEventoService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _tbEventoService: TbEventoService = inject(TbEventoService);
+  private readonly _matDialog: MatDialog = inject(MatDialog);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _dateUtil: DateUtil = new DateUtil();
+  private readonly _messageUtilService = inject(MessageUtilService);
+  private readonly _toastUtilService = inject(ToastUtilService);
 
   rowData: TbEvento[] = [];
 
   colDefs: ColDef[] = [
     {field: "codigo", headerName: "Código", width: 120, minWidth: 120, pinned: 'left'},
-    {field: "nombre", headerName: "Nombre del Evento", width:500, minWidth: 700, flex: 1},
+    {field: "nombre", headerName: "Nombre del Evento", width: 500, minWidth: 700, flex: 1},
     {
       field: "estado",
       headerName: "Estado",
-      width: 120,
+      width: 150,
+      minWidth: 150,
       valueGetter: (params) => {
-        if (params.data?.fechaInicio && params.data?.fechaFin) {
+        if (params.data?.estado === '2' || params.data?.estado === '1') {
           const hoy = new Date();
-          const inicio = new Date(params.data.fechaInicio);
-          const fin = new Date(params.data.fechaFin);
+          const inicio = this._dateUtil.strToDate(params.data.fechaInicio);
+          const fin = this._dateUtil.strToDate(params.data.fechaFin);
 
           hoy.setHours(0, 0, 0, 0);
           inicio.setHours(0, 0, 0, 0);
           fin.setHours(0, 0, 0, 0);
 
           if (hoy < inicio) {
-            return 'Próximo';
-          } else if (hoy >= inicio && hoy <= fin) {
-            return 'En curso';
+            params.data.estado = '1';
+            return 'Programado';
           } else {
-            return 'Finalizado';
+            params.data.estado = '2';
+            return 'En curso';
           }
         }
-        return 'Sin fechas';
+        return valueAStringEvento(params.data?.estado);
       },
       cellStyle: (params) => {
         const estado = params.value;
         switch (estado) {
-          case 'Próximo':
+          case 'Programado':
             return {color: '#1976d2', fontWeight: 'bold'};
           case 'En curso':
             return {color: '#388e3c', fontWeight: 'bold'};
           case 'Finalizado':
+            return {color: '#800080', fontWeight: 'bold'};
+          case 'Cancelado':
             return {color: '#d32f2f', fontWeight: 'bold'};
           default:
             return {color: '#757575', fontStyle: 'italic'};
@@ -81,7 +92,7 @@ export class EventosListadoComponent implements OnInit {
       width: 140,
       valueFormatter: (params) => {
         if (params.value) {
-          return new Date(params.value).toLocaleDateString('es-ES');
+          return this._dateUtil.formatDate(params.value, DateFormat.DATE)
         }
         return '';
       }
@@ -92,7 +103,7 @@ export class EventosListadoComponent implements OnInit {
       width: 140,
       valueFormatter: (params) => {
         if (params.value) {
-          return new Date(params.value).toLocaleDateString('es-ES');
+          return this._dateUtil.formatDate(params.value, DateFormat.DATE)
         }
         return '';
       }
@@ -119,16 +130,40 @@ export class EventosListadoComponent implements OnInit {
       icon: 'visibility',
       label: 'Ver participantes',
       action: 'verParticipantes',
+      color: '#00A1FF'
     },
     {
       icon: 'folder',
       label: 'Asignar formatos',
       action: 'asignFormato',
+      color: '#FFAE1F'
     },
     {
       label: 'Generar enlace de registro',
       icon: 'link',
-      action: "linkGenerate"
+      action: 'linkGenerate',
+      color: 'purple'
+    },
+    {
+      icon: 'cancel',
+      label: 'Cancelar evento',
+      action: 'cancelarEvento',
+      color: '#DC3545',
+      visible: (rowData) => rowData.estado === EstadoEventoEnum.Programado
+    },
+    {
+      icon: 'cancel',
+      label: 'Finalizar evento',
+      action: 'finalizarEvento',
+      color: '#DC3545',
+      visible: (rowData) => rowData.estado === EstadoEventoEnum.EnCurso
+    },
+    {
+      icon: 'refresh',
+      label: 'Reaperturar evento',
+      action: 'enableEvento',
+      color: '#388E3C',
+      visible: (rowData) => rowData.estado === EstadoEventoEnum.Cancelado
     },
   ];
 
@@ -142,14 +177,12 @@ export class EventosListadoComponent implements OnInit {
         this.rowData = res;
       },
       error: (error) => {
-        console.error('Error al cargar eventos:', error);
-        this.showMessage('Error al cargar los eventos', 'error');
+        this._toastUtilService.error('Error al cargar los eventos');
       }
     });
   }
 
   onGridReady(event: any) {
-    console.log('Grid listo:', event);
   }
 
   onAdd() {
@@ -170,7 +203,7 @@ export class EventosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'create') {
-          this.showMessage('Evento creado exitosamente', 'success');
+          this._toastUtilService.success('Evento creado exitosamente');
           this.loadEventos();
         }
       }
@@ -178,8 +211,6 @@ export class EventosListadoComponent implements OnInit {
   }
 
   onEdit(rowData: TbEvento) {
-    console.log('Editando evento:', rowData);
-
     const data = {
       action: 'Editar' as const,
       title: 'Editar Evento',
@@ -197,7 +228,7 @@ export class EventosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'update') {
-          this.showMessage('Evento actualizado exitosamente', 'success');
+          this._toastUtilService.success('Evento actualizado correctamente.');
           this.loadEventos();
         }
       }
@@ -205,8 +236,6 @@ export class EventosListadoComponent implements OnInit {
   }
 
   onView(rowData: TbEvento) {
-    console.log('Viendo detalles del evento:', rowData);
-
     const data = {
       action: 'Ver' as const,
       title: 'Detalles del Evento',
@@ -222,100 +251,21 @@ export class EventosListadoComponent implements OnInit {
     });
   }
 
-  onDownload(rowData: TbEvento) {
-    console.log('Descargando evento:', rowData);
-
-    try {
-      const exportData = {
-        codigo: rowData.codigo || '',
-        nombre: rowData.nombre || '',
-        fechaInicio: rowData.fechaInicio || '',
-        fechaFin: rowData.fechaFin || '',
-        fechaInicioFormateada: rowData.fechaInicio ? new Date(rowData.fechaInicio).toLocaleDateString('es-ES') : '',
-        fechaFinFormateada: rowData.fechaFin ? new Date(rowData.fechaFin).toLocaleDateString('es-ES') : ''
-      };
-
-      const dataStr = JSON.stringify(exportData, null, 2);
-      const dataBlob = new Blob([dataStr], {type: 'application/json'});
-      const url = URL.createObjectURL(dataBlob);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `evento_${rowData.codigo || 'sin_codigo'}_${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Datos del evento descargados exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al descargar:', error);
-      this.showMessage('Error al descargar los datos', 'error');
-    }
-  }
-
   onDelete(rowData: TbEvento) {
-    console.log('Eliminando evento:', rowData);
 
     const confirmMessage = `¿Estás seguro de eliminar el evento "${rowData.nombre}" (${rowData.codigo})?`;
 
     if (confirm(confirmMessage)) {
       this._tbEventoService.delete(rowData).subscribe({
         next: (response) => {
-          this.showMessage('Evento eliminado exitosamente', 'success');
+          this._toastUtilService.success('Evento eliminado exitosamente');
           this.loadEventos();
         },
         error: (error) => {
-          console.error('Error al eliminar evento:', error);
-          this.showMessage('Error al eliminar el evento', 'error');
+          this._toastUtilService.error('Error al eliminar el evento');
         }
       });
     }
-  }
-
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
-  }
-
-  private exportGridData() {
-    try {
-      const csvData = this.rowData.map(evento => ({
-        Código: evento.codigo || '',
-        Nombre: evento.nombre || '',
-        'Fecha Inicio': evento.fechaInicio ? new Date(evento.fechaInicio).toLocaleDateString('es-ES') : '',
-        'Fecha Fin': evento.fechaFin ? new Date(evento.fechaFin).toLocaleDateString('es-ES') : ''
-      }));
-
-      const headers = Object.keys(csvData[0]);
-      const csvContent = [
-        headers.join(','),
-        ...csvData.map(row => headers.map(header => `"${row[header as keyof typeof row] || ''}"`).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `eventos_${new Date().toISOString().split('T')[0]}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Lista de eventos exportada exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al exportar:', error);
-      this.showMessage('Error al exportar los datos', 'error');
-    }
-  }
-
-  public exportarEventos() {
-    this.exportGridData();
   }
 
   handleMenuAction($event: { action: string; data: any }) {
@@ -329,22 +279,31 @@ export class EventosListadoComponent implements OnInit {
       case 'linkGenerate':
         this.linkGenerate($event.data);
         break;
+      case 'cancelarEvento':
+        this.updateEstadoEvento($event.data);
+        break;
+      case 'finalizarEvento':
+        this.updateEstadoEvento($event.data, EstadoEventoEnum.Finalizado);
+        break;
+      case 'enableEvento':
+        this.updateEstadoEvento($event.data, EstadoEventoEnum.EnCurso);
+        break;
       default:
-        this.showMessage(`Acción desconocida: ${$event.action}`);
+        this._toastUtilService.warning(`Acción desconocida: ${$event.action}`);
     }
   }
 
   asignarFormato(tbEvento: TbEvento) {
     const dialogRef = this._matDialog.open(AsignarFormatoListadoComponent, {
-            width: '90vw',
-            maxWidth: '1200px',
-            maxHeight: '90vh',
-            data: {
-              tbEvento: tbEvento,
-            },
-            disableClose: true,
-            panelClass: 'custom-dialog-container'
-          });
+      width: '90vw',
+      maxWidth: '1200px',
+      maxHeight: '90vh',
+      data: {
+        tbEvento: tbEvento,
+      },
+      disableClose: true,
+      panelClass: 'custom-dialog-container'
+    });
   }
 
   /**
@@ -359,22 +318,97 @@ export class EventosListadoComponent implements OnInit {
       // Copiar al portapapeles
       navigator.clipboard.writeText(registrationUrl).then(() => {
         // Éxito al copiar
-        this.showMessage('✓ Enlace copiado al portapapeles', 'success');
+        this._toastUtilService.success('✓ Enlace copiado al portapapeles');
 
         // Mostrar información adicional del enlace
         this.showLinkInfoSnackbar(evento, registrationUrl);
       }).catch(err => {
         // Error al copiar - método alternativo
-        console.error('Error al copiar con clipboard API:', err);
         this.copyToClipboardFallback(registrationUrl);
-        this.showMessage('✓ Enlace copiado al portapapeles', 'success');
+        this._toastUtilService.success('✓ Enlace copiado al portapapeles');
         this.showLinkInfoSnackbar(evento, registrationUrl);
       });
 
     } catch (error) {
-      console.error('Error al generar enlace:', error);
-      this.showMessage('Error al generar el enlace de inscripción', 'error');
+      this._toastUtilService.error('Error al generar el enlace de inscripción');
     }
+  }
+
+  updateEstadoEvento(evento: TbEvento, estado: EstadoEventoEnum = EstadoEventoEnum.Cancelado) {
+    let title = '';
+    let content = '';
+    let options = {};
+    let wordEstado = '';
+    let wordEstado2 = '';
+
+    switch (estado) {
+      case EstadoEventoEnum.EnCurso:
+        title = 'Reaperturar evento';
+        content = `¿Estás seguro de reaperturar el evento "${evento.nombre}" (${evento.codigo})?`;
+        wordEstado = 'reaperturar';
+        wordEstado2 = 'habilitado';
+        break;
+      case EstadoEventoEnum.Finalizado:
+        title = 'Finalizar evento';
+        content = `¿Estás seguro de finalizar el evento "${evento.nombre}" (${evento.codigo})?`;
+        options = {detail: 'Esta acción no se puede deshacer.'}
+        wordEstado = 'finalizar';
+        wordEstado2 = 'finalizado';
+        break;
+      case EstadoEventoEnum.Cancelado:
+        title = 'Cancelar evento';
+        content = `¿Estás seguro de cancelar el evento "${evento.nombre}" (${evento.codigo})?`;
+        wordEstado = 'cancelar';
+        wordEstado2 = 'cancelado';
+        break;
+    }
+
+    if (estado === EstadoEventoEnum.EnCurso) {
+      estado = this.estadoReapertura(evento);
+      if (estado === EstadoEventoEnum.Cancelado) {
+        this._toastUtilService.error(`El evento ${evento.nombre} (${evento.codigo}) esta fuera del rango de fechas.`);
+        return;
+      }
+    }
+
+    this._messageUtilService.confirm(
+      title,
+      content,
+      options
+    ).subscribe(res => {
+      if (res) {
+        this._tbEventoService.updateEstado(evento.id, estado).subscribe({
+          next: (response) => {
+            this._toastUtilService.success(`Evento ${wordEstado2} exitosamente`);
+            this.loadEventos();
+          },
+          error: (error) => {
+            this._toastUtilService.error(`Error al ${wordEstado}  el evento`);
+          }
+        });
+      }
+    })
+  }
+
+  estadoReapertura(evento: TbEvento): EstadoEventoEnum {
+    if (evento?.fechaInicio && evento?.fechaFin) {
+      const hoy = new Date();
+      const inicio = this._dateUtil.strToDate(evento.fechaInicio);
+      const fin = this._dateUtil.strToDate(evento.fechaFin);
+
+      hoy.setHours(0, 0, 0, 0);
+      inicio.setHours(0, 0, 0, 0);
+      fin.setHours(0, 0, 0, 0);
+
+      if (hoy < inicio) {
+        return EstadoEventoEnum.Programado;
+      } else if (hoy >= inicio && hoy <= fin) {
+        return EstadoEventoEnum.EnCurso;
+      } else {
+        return EstadoEventoEnum.Cancelado;
+      }
+    }
+    return EstadoEventoEnum.Cancelado;
   }
 
   /**
@@ -394,7 +428,6 @@ export class EventosListadoComponent implements OnInit {
       document.execCommand('copy');
       textArea.remove();
     } catch (err) {
-      console.error('Error en fallback de copia:', err);
       textArea.remove();
       throw err;
     }
@@ -404,9 +437,6 @@ export class EventosListadoComponent implements OnInit {
    * Muestra un snackbar con información del enlace generado
    */
   private showLinkInfoSnackbar(evento: TbEvento, url: string): void {
-    console.log('📋 Enlace de inscripción generado:');
-    console.log(`Evento: ${evento.nombre} (${evento.codigo})`);
-    console.log(`URL: ${url}`);
 
     // Mostrar snackbar informativo con mayor duración
     const snackBarRef = this._snackBar.open(
@@ -424,15 +454,6 @@ export class EventosListadoComponent implements OnInit {
     snackBarRef.onAction().subscribe(() => {
       const message = `Enlace de inscripción para "${evento.nombre}":\n\n${url}\n\nComparte este enlace con los participantes para que puedan inscribirse al evento.`;
       alert(message);
-
-      // También loguear en consola para facilitar
-      console.log('═══════════════════════════════════════');
-      console.log('📋 ENLACE DE INSCRIPCIÓN');
-      console.log('═══════════════════════════════════════');
-      console.log(`🎯 Evento: ${evento.nombre}`);
-      console.log(`🔖 Código: ${evento.codigo}`);
-      console.log(`🔗 URL: ${url}`);
-      console.log('═══════════════════════════════════════');
     });
   }
 
@@ -443,10 +464,6 @@ export class EventosListadoComponent implements OnInit {
       data: {evento},
       disableClose: false,
       panelClass: 'custom-dialog-container'
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      console.log('Modal de participantes cerrado');
     });
   }
 }

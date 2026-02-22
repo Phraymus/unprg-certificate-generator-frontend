@@ -20,12 +20,14 @@
     <form [formGroup]="participanteForm" (ngSubmit)="onSubmit()" class="participante-form">
 
       <!-- Sección: Selección/Datos de Persona -->
-      <div class="section-header">
-        <h3 class="section-title">
-          <mat-icon>person_search</mat-icon>
-          {{ isEditMode ? 'Datos del Participante' : 'Buscar/Registrar Persona' }}
-        </h3>
-      </div>
+      @if (!isEditMode && !isReadOnlyMode) {
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>person_search</mat-icon>
+            Buscar/Registrar Persona
+          </h3>
+        </div>
+      }
 
       <div class="row" *ngIf="!isEditMode && !isReadOnlyMode">
         <div class="col-md-12">
@@ -38,7 +40,8 @@
                               [displayWith]="displayPersona"
                               (optionSelected)="onPersonaSelected($event)">
               <mat-option *ngFor="let persona of personasFiltradas | async" [value]="persona">
-                <span>{{ persona.dni }} - {{ persona.nombres }} {{ persona.apellidoPaterno }} {{ persona.apellidoMaterno }}</span>
+                <span>{{ persona.dni }}
+                  - {{ persona.nombres }} {{ persona.apellidoPaterno }} {{ persona.apellidoMaterno }}</span>
                 <small class="text-muted d-block">{{ persona.email }}</small>
               </mat-option>
               <mat-option *ngIf="!(personasFiltradas | async)?.length && f['personaBusqueda'].value"
@@ -152,8 +155,10 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Tipo de participante</mat-label>
             <mat-select formControlName="tipoParticipante" [disabled]="isReadOnlyMode">
-              @for ( tipoParticipante of tipoParticipantesDisponibles; track tipoParticipante.id) {
-                <mat-option [value]="tipoParticipante.id">{{tipoParticipante.nombre}} ({{tipoParticipante.codigo}})</mat-option>
+              @for (tipoParticipante of tipoParticipantesDisponibles; track tipoParticipante.id) {
+                <mat-option [value]="tipoParticipante.id">{{ tipoParticipante.nombre }} ({{ tipoParticipante.codigo }}
+                  )
+                </mat-option>
               }
             </mat-select>
             <mat-error *ngIf="f['tipoParticipante'].touched && f['tipoParticipante'].errors && !isReadOnlyMode">
@@ -165,9 +170,9 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Estado</mat-label>
             <mat-select formControlName="estado" [disabled]="isReadOnlyMode">
+              <mat-option value="3">Pendiente</mat-option>
               <mat-option value="1">Activo</mat-option>
               <mat-option value="2">Inactivo</mat-option>
-              <mat-option value="3">Pendiente</mat-option>
               <mat-option value="4">Completado</mat-option>
             </mat-select>
             <mat-error *ngIf="f['estado'].touched && f['estado'].errors && !isReadOnlyMode">
@@ -204,79 +209,82 @@
         </div>
       </div>
 
-      <!-- Sección: Comprobante de Pago -->
-      <div class="section-header mt-4">
-        <h3 class="section-title">
-          <mat-icon>receipt</mat-icon>
-          Comprobante de Pago
-          <span class="optional-badge">Opcional</span>
-        </h3>
-      </div>
+      @if (data.evento.ctrlComprobante == '1') {
+        <!-- Sección: Comprobante de Pago -->
+        <div class="section-header mt-4">
+          <h3 class="section-title">
+            <mat-icon>receipt</mat-icon>
+            Comprobante de Pago
+            <span class="optional-badge">Opcional</span>
+          </h3>
+        </div>
 
-      <div class="row">
-        <div class="col-md-12">
-          <div class="upload-container">
-            <!-- Vista previa de la imagen -->
-            <div class="preview-section" *ngIf="imagePreview || (isEditMode && existingImageBase64)">
-              <div class="image-preview-wrapper">
-                <img [src]="imagePreview || ('data:image/png;base64,' + existingImageBase64)"
-                     alt="Preview de comprobante"
-                     class="image-preview">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="upload-container">
+              <!-- Vista previa de la imagen -->
+              <div class="preview-section"
+                   *ngIf="imagePreview || (isEditMode && existingImageBase64) || (isReadOnlyMode && existingImageBase64)">
+                <div class="image-preview-wrapper">
+                  <img [src]="imagePreview || ('data:image/png;base64,' + existingImageBase64)"
+                       alt="Preview de comprobante"
+                       class="image-preview">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="remove-image-btn"
+                    (click)="removeImage()"
+                    *ngIf="!isReadOnlyMode"
+                    matTooltip="Eliminar imagen">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Área de carga -->
+              <div class="upload-area" *ngIf="!imagePreview && !existingImageBase64 && !isReadOnlyMode">
+                <input
+                  type="file"
+                  #fileInput
+                  (change)="onFileSelected($event)"
+                  accept="image/png,image/jpeg,image/jpg"
+                  style="display: none;">
+
+                <div class="upload-content" (click)="fileInput.click()">
+                  <mat-icon class="upload-icon">cloud_upload</mat-icon>
+                  <p class="upload-text">Haz clic para cargar el comprobante</p>
+                  <p class="upload-hint">PNG, JPG o JPEG (máx. 5MB)</p>
+                </div>
+              </div>
+
+              <!-- Botón para cambiar imagen en modo edición -->
+              <div class="change-image-section" *ngIf="(imagePreview || existingImageBase64) && !isReadOnlyMode">
+                <input
+                  type="file"
+                  #fileInput2
+                  (change)="onFileSelected($event)"
+                  accept="image/png,image/jpeg,image/jpg"
+                  style="display: none;">
+
                 <button
-                  mat-icon-button
+                  mat-stroked-button
                   type="button"
-                  class="remove-image-btn"
-                  (click)="removeImage()"
-                  *ngIf="!isReadOnlyMode"
-                  matTooltip="Eliminar imagen">
-                  <mat-icon>close</mat-icon>
+                  (click)="fileInput2.click()"
+                  class="change-image-btn">
+                  <mat-icon>edit</mat-icon>
+                  Cambiar imagen
                 </button>
               </div>
-            </div>
 
-            <!-- Área de carga -->
-            <div class="upload-area" *ngIf="!imagePreview && !existingImageBase64 && !isReadOnlyMode">
-              <input
-                type="file"
-                #fileInput
-                (change)="onFileSelected($event)"
-                accept="image/png,image/jpeg,image/jpg"
-                style="display: none;">
-
-              <div class="upload-content" (click)="fileInput.click()">
-                <mat-icon class="upload-icon">cloud_upload</mat-icon>
-                <p class="upload-text">Haz clic para cargar el comprobante</p>
-                <p class="upload-hint">PNG, JPG o JPEG (máx. 5MB)</p>
+              <!-- Mensaje informativo si no hay imagen -->
+              <div class="no-image-info" *ngIf="!imagePreview && !existingImageBase64 && isReadOnlyMode">
+                <mat-icon>image_not_supported</mat-icon>
+                <p>No se ha cargado ningún comprobante</p>
               </div>
-            </div>
-
-            <!-- Botón para cambiar imagen en modo edición -->
-            <div class="change-image-section" *ngIf="(imagePreview || existingImageBase64) && !isReadOnlyMode">
-              <input
-                type="file"
-                #fileInput2
-                (change)="onFileSelected($event)"
-                accept="image/png,image/jpeg,image/jpg"
-                style="display: none;">
-
-              <button
-                mat-stroked-button
-                type="button"
-                (click)="fileInput2.click()"
-                class="change-image-btn">
-                <mat-icon>edit</mat-icon>
-                Cambiar imagen
-              </button>
-            </div>
-
-            <!-- Mensaje informativo si no hay imagen -->
-            <div class="no-image-info" *ngIf="!imagePreview && !existingImageBase64 && isReadOnlyMode">
-              <mat-icon>image_not_supported</mat-icon>
-              <p>No se ha cargado ningún comprobante</p>
             </div>
           </div>
         </div>
-      </div>
+      }
 
       <!-- Información adicional sobre la imagen -->
       <div class="row" *ngIf="selectedFileName">

@@ -8,14 +8,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import {MatNativeDateModule, MatOption} from '@angular/material/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TbParticipante, TbPersona, TbEvento } from "~shared/interfaces";
-import { TbParticipanteService, TbEventoService } from "app/services";
+import {TbParticipante, TbPersona, TbEvento, TbTipoParticipante} from "~shared/interfaces";
+import {TbParticipanteService, TbEventoService, TbTipoParticipanteService} from "app/services";
 import { EstadoParticipanteEnum } from "~shared/enums/EstadoParticipanteEnum";
+import {MatSelect} from "@angular/material/select";
 
 @Component({
   selector: 'app-formulario-participante',
@@ -36,18 +37,21 @@ import { EstadoParticipanteEnum } from "~shared/enums/EstadoParticipanteEnum";
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatCheckboxModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatOption,
+    MatSelect
   ],
   templateUrl: './formulario-participante.component.html',
   styleUrls: ['./formulario-participante.component.scss']
 })
 export class FormularioParticipanteComponent implements OnInit {
-  private _formBuilder: FormBuilder = inject(FormBuilder);
-  private _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
-  private _tbEventoService: TbEventoService = inject(TbEventoService);
-  private _route: ActivatedRoute = inject(ActivatedRoute);
-  private _router: Router = inject(Router);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _formBuilder: FormBuilder = inject(FormBuilder);
+  private readonly _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
+  private readonly _tbTipoParticipanteService: TbTipoParticipanteService = inject(TbTipoParticipanteService);
+  private readonly _tbEventoService: TbEventoService = inject(TbEventoService);
+  private readonly _route: ActivatedRoute = inject(ActivatedRoute);
+  private readonly _router: Router = inject(Router);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
 
   participanteForm!: FormGroup;
   evento!: TbEvento;
@@ -55,6 +59,8 @@ export class FormularioParticipanteComponent implements OnInit {
   isLoading = false;
   isLoadingEvento = true;
   eventoNotFound = false;
+  eventoValid = false;
+  isFinishedEvent= true;
   registroExitoso = false;
 
   // Variables para manejo de imagen del comprobante
@@ -63,9 +69,13 @@ export class FormularioParticipanteComponent implements OnInit {
   selectedFileName: string = '';
   selectedFileSize: string = '';
 
+  tipoParticipantesDisponibles: TbTipoParticipante[];
+
+
   ngOnInit() {
     this.initializeForm();
     this.loadEventoFromRoute();
+    this.loadTipoParticipanteData();
   }
 
   private initializeForm() {
@@ -100,6 +110,9 @@ export class FormularioParticipanteComponent implements OnInit {
         Validators.pattern(/^\d{9}$/),
         Validators.minLength(9),
         Validators.maxLength(9)
+      ]],
+      tipoParticipante: [null, [
+        Validators.required
       ]],
       // Aceptación de términos
       aceptaTerminos: [false, [Validators.requiredTrue]]
@@ -154,11 +167,34 @@ export class FormularioParticipanteComponent implements OnInit {
 
     if (fechaInicio && fechaFin) {
       if (hoy < fechaInicio) {
-        this.showWarning('Las inscripciones aún no han comenzado para este evento');
+        this.isFinishedEvent = false;
+        this.eventoValid = false;
       } else if (hoy > fechaFin) {
-        this.showWarning('El período de inscripciones para este evento ha finalizado');
+        this.isFinishedEvent = true;
+        this.eventoValid = false;
+      } else {
+        this.eventoValid = true;
       }
     }
+  }
+
+  private loadTipoParticipanteData(): void {
+    this._tbTipoParticipanteService.findAllByEstado(true).subscribe({
+      next: (tipoParticipantes) => {
+        this.tipoParticipantesDisponibles = tipoParticipantes;
+      },
+      error: (error) => {
+        console.error('Error al cargar tipos de participante:', error);
+      }
+    });
+  }
+
+  get observacionesList(): string[] {
+    if (!this.evento?.observaciones) return [];
+    return this.evento.observaciones
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
   }
 
   // ==================== MANEJO DE IMAGEN DEL COMPROBANTE ====================
@@ -354,6 +390,7 @@ export class FormularioParticipanteComponent implements OnInit {
       tbEvento: { id: this.evento.id } as any, // Solo enviar el ID del evento
       tbPersona: personaData,
       estado: EstadoParticipanteEnum.Pendiente, // Estado por defecto: PENDIENTE
+      tbTipoParticipante: { id: formData.tipoParticipante } as any, // Solo enviar el ID del tipo de participante
       fechaInscripcion: new Date().toISOString().split('T')[0],
       nota: null // Sin nota al momento de inscripción
     };

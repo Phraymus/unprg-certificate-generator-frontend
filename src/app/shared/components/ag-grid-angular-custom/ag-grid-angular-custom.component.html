@@ -24,7 +24,8 @@
       mat-flat-button
       #agregar
       type="button"
-      [class]="addButtonClass"
+      [class]="isAddDisabled? 'm-r-8 bg-disabled': addButtonClass"
+      [disabled]="isAddDisabled"
       (click)="onAddClick()">
       {{ addButtonText }}
     </button>

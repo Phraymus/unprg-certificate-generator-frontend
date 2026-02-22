@@ -5,13 +5,15 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { NgForOf, NgIf } from '@angular/common';
-import {MatTooltip} from "@angular/material/tooltip";
+import { MatTooltip } from "@angular/material/tooltip";
 
 export interface MenuOption {
   icon: string;
   label: string;
-  action: string; // Nombre de la acción que se emitirá
-  color?: string; // Color opcional para el icono
+  action: string;
+  color?: string;
+  visible?: (data: any) => boolean;
+  disabled?: (data: any) => boolean;
 }
 
 @Component({
@@ -29,49 +31,48 @@ export interface MenuOption {
   ],
   template: `
     <div class="action-buttons-container">
-      <!-- Botón de Editar -->
       <button
         *ngIf="showEdit"
         mat-icon-button
         class="text-warning"
         matTooltip="Editar"
+        [disabled]="isEditDisabled"
         (click)="onEdit()">
         <mat-icon>edit</mat-icon>
       </button>
 
-      <!-- Botón de Ver -->
       <button
         *ngIf="showView"
         mat-icon-button
         class="text-primary"
         matTooltip="Ver detalles"
+        [disabled]="isViewDisabled"
         (click)="onView()">
         <mat-icon>visibility</mat-icon>
       </button>
 
-      <!-- Botón de Descargar -->
       <button
         *ngIf="showDownload"
         mat-icon-button
         class="text-success"
         matTooltip="Descargar"
+        [disabled]="isDownloadDisabled"
         (click)="onDownload()">
         <mat-icon>download</mat-icon>
       </button>
 
-      <!-- Botón de Eliminar -->
       <button
         *ngIf="showDelete"
         mat-icon-button
         class="text-danger"
         matTooltip="Eliminar"
+        [disabled]="isDeleteDisabled"
         (click)="onDelete()">
         <mat-icon>delete</mat-icon>
       </button>
 
-      <!-- Menú de opciones adicionales (3 puntos) -->
       <button
-        *ngIf="menuOptions && menuOptions.length > 0"
+        *ngIf="visibleMenuOptions.length > 0"
         mat-icon-button
         [matMenuTriggerFor]="menu"
         matTooltip="Más opciones">
@@ -80,8 +81,9 @@ export interface MenuOption {
 
       <mat-menu #menu="matMenu" class="border">
         <button
-          *ngFor="let option of menuOptions"
+          *ngFor="let option of visibleMenuOptions"
           mat-menu-item
+          [disabled]="isMenuOptionDisabled(option)"
           (click)="onMenuAction(option.action)">
           <mat-icon [style.color]="option.color || 'inherit'">
             {{ option.icon }}
@@ -110,18 +112,53 @@ export class ActionButtonsComponent implements ICellRendererAngularComp {
   showDelete: boolean = true;
   menuOptions: MenuOption[] = [];
 
+  disableEditFn?: (data: any) => boolean;
+  disableViewFn?: (data: any) => boolean;
+  disableDownloadFn?: (data: any) => boolean;
+  disableDeleteFn?: (data: any) => boolean;
+
+  get isEditDisabled(): boolean {
+    return this.disableEditFn ? this.disableEditFn(this.rowData) : false;
+  }
+
+  get isViewDisabled(): boolean {
+    return this.disableViewFn ? this.disableViewFn(this.rowData) : false;
+  }
+
+  get isDownloadDisabled(): boolean {
+    return this.disableDownloadFn ? this.disableDownloadFn(this.rowData) : false;
+  }
+
+  get isDeleteDisabled(): boolean {
+    return this.disableDeleteFn ? this.disableDeleteFn(this.rowData) : false;
+  }
+
+  get visibleMenuOptions(): MenuOption[] {
+    return this.menuOptions.filter(option =>
+      !option.visible || option.visible(this.rowData)
+    );
+  }
+
+  isMenuOptionDisabled(option: MenuOption): boolean {
+    return option.disabled ? option.disabled(this.rowData) : false;
+  }
+
   agInit(params: ICellRendererParams): void {
     this.params = params;
     this.rowData = params.data;
 
-    // Configurar visibilidad de botones por defecto
     const colDef = params.colDef as any;
     if (colDef.cellRendererParams) {
-      this.showEdit = colDef.cellRendererParams.showEdit !== false;
-      this.showView = colDef.cellRendererParams.showView !== false;
+      this.showEdit     = colDef.cellRendererParams.showEdit     !== false;
+      this.showView     = colDef.cellRendererParams.showView     !== false;
       this.showDownload = colDef.cellRendererParams.showDownload === true;
-      this.showDelete = colDef.cellRendererParams.showDelete !== false;
-      this.menuOptions = colDef.cellRendererParams.menuOptions || [];
+      this.showDelete   = colDef.cellRendererParams.showDelete   !== false;
+      this.menuOptions  = colDef.cellRendererParams.menuOptions  || [];
+
+      this.disableEditFn     = colDef.cellRendererParams.disableEdit;
+      this.disableViewFn     = colDef.cellRendererParams.disableView;
+      this.disableDownloadFn = colDef.cellRendererParams.disableDownload;
+      this.disableDeleteFn   = colDef.cellRendererParams.disableDelete;
     }
   }
 

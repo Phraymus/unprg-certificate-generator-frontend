@@ -1,10 +1,20 @@
-import {Component, Input, Output, EventEmitter, ViewChild, ElementRef, TemplateRef} from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  TemplateRef,
+  OnInit,
+  OnChanges
+} from '@angular/core';
 import { ColDef, GridApi, GridOptions } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButton } from '@angular/material/button';
 import { AG_GRID_LOCALE_ES } from '@ag-grid-community/locale';
 import { ActionButtonsComponent, MenuOption } from "~shared/classes/ActionButtonsComponent";
-import {NgIf, NgTemplateOutlet} from "@angular/common";
+import { NgIf, NgTemplateOutlet } from "@angular/common";
 
 @Component({
   selector: 'app-ag-grid-angular-custom',
@@ -17,7 +27,7 @@ import {NgIf, NgTemplateOutlet} from "@angular/common";
   templateUrl: './ag-grid-angular-custom.component.html',
   styleUrl: './ag-grid-angular-custom.component.scss'
 })
-export class AgGridAngularCustomComponent {
+export class AgGridAngularCustomComponent implements OnInit, OnChanges {
   @ViewChild('buscador') buscador!: ElementRef;
   @ViewChild('agregar') agregar!: ElementRef;
 
@@ -33,12 +43,21 @@ export class AgGridAngularCustomComponent {
   @Input() paginationPageSize: number = 20;
   @Input() rowHeight: number = 70;
 
-  // Configuración de botones de acción
+  // Configuración de visibilidad de botones de acción
   @Input() showEditButton: boolean = true;
   @Input() showViewButton: boolean = true;
   @Input() showDownloadButton: boolean = true;
   @Input() showDeleteButton: boolean = true;
-  @Input() menuOptions: MenuOption[] = []; // Opciones del menú de 3 puntos
+  @Input() menuOptions: MenuOption[] = [];
+
+  // Condiciones para deshabilitar botones por fila (reciben el data de la fila)
+  @Input() disableEdit?: (data: any) => boolean;
+  @Input() disableView?: (data: any) => boolean;
+  @Input() disableDownload?: (data: any) => boolean;
+  @Input() disableDelete?: (data: any) => boolean;
+
+  // Condición para deshabilitar el botón Agregar (no recibe data de fila)
+  @Input() disableAdd?: () => boolean;
 
   // Outputs para eventos
   @Output() onAdd = new EventEmitter<void>();
@@ -46,9 +65,8 @@ export class AgGridAngularCustomComponent {
   @Output() onView = new EventEmitter<any>();
   @Output() onDownload = new EventEmitter<any>();
   @Output() onDelete = new EventEmitter<any>();
-  @Output() onMenuAction = new EventEmitter<{action: string, data: any}>();
+  @Output() onMenuAction = new EventEmitter<{ action: string, data: any }>();
   @Output() gridReady = new EventEmitter<any>();
-
 
   // Slot para acciones personalizadas entre buscador y botón Agregar
   @Input() customActionsTemplate?: TemplateRef<any>;
@@ -95,7 +113,7 @@ export class AgGridAngularCustomComponent {
           onView: (data: any) => this.onView.emit(data),
           onDownload: (data: any) => this.onDownload.emit(data),
           onDelete: (data: any) => this.onDelete.emit(data),
-          onMenuAction: (action: string, data: any) => this.onMenuAction.emit({action, data})
+          onMenuAction: (action: string, data: any) => this.onMenuAction.emit({ action, data })
         }
       }
     };
@@ -104,7 +122,6 @@ export class AgGridAngularCustomComponent {
   private setupColumnDefs() {
     this.internalColDefs = [...this.columnDefs];
 
-    // Agregar columna de acciones si está habilitada
     if (this.showActions) {
       const actionsColumn: ColDef = {
         headerName: "Acciones",
@@ -114,7 +131,11 @@ export class AgGridAngularCustomComponent {
           showView: this.showViewButton,
           showDownload: this.showDownloadButton,
           showDelete: this.showDeleteButton,
-          menuOptions: this.menuOptions
+          menuOptions: this.menuOptions,
+          disableEdit: this.disableEdit,
+          disableView: this.disableView,
+          disableDownload: this.disableDownload,
+          disableDelete: this.disableDelete,
         },
         sortable: false,
         filter: false,
@@ -125,7 +146,6 @@ export class AgGridAngularCustomComponent {
         pinned: 'right'
       };
 
-      // Verificar si ya existe la columna de acciones
       const existingActionsIndex = this.internalColDefs.findIndex(col => col.headerName === "Acciones");
       if (existingActionsIndex === -1) {
         this.internalColDefs.push(actionsColumn);
@@ -133,6 +153,10 @@ export class AgGridAngularCustomComponent {
         this.internalColDefs[existingActionsIndex] = actionsColumn;
       }
     }
+  }
+
+  get isAddDisabled(): boolean {
+    return this.disableAdd ? this.disableAdd() : false;
   }
 
   onChangeFilter(event: any) {
@@ -152,7 +176,6 @@ export class AgGridAngularCustomComponent {
 
   onGridReady(event: any) {
     this.gridApi = event.api;
-    // refresca el context (por si el template quiere usar api)
     this.customActionsContext = {
       grid: this,
       getApi: () => this.gridApi
@@ -164,7 +187,6 @@ export class AgGridAngularCustomComponent {
     this.onAdd.emit();
   }
 
-  // Métodos públicos para controlar el grid desde el componente padre
   public refreshData(newData: any[]) {
     if (this.gridApi) {
       this.gridApi.setGridOption('rowData', newData);

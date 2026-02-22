@@ -5,6 +5,27 @@
     <p class="loading-text">Cargando información del evento...</p>
   </div>
 
+
+  <!-- Evento no encontrado -->
+  <div *ngIf="!eventoValid && !isLoadingEvento" class="error-container">
+    <mat-card class="error-card">
+      <mat-card-content class="text-center">
+        <mat-icon class="error-icon">event_note</mat-icon>
+        @if (isFinishedEvent) {
+          <h2>Evento finalizado</h2>
+          <p>El período de inscripciones para este evento ha finalizado.</p>
+        } @else {
+          <h2>Evento próximo</h2>
+          <p>Las inscripciones aún no han comenzado para este evento.</p>
+        }
+        <button mat-raised-button color="primary" (click)="volverInicio()">
+          <mat-icon>home</mat-icon>
+          Ir a la página principal
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
   <!-- Evento no encontrado -->
   <div *ngIf="eventoNotFound && !isLoadingEvento" class="error-container">
     <mat-card class="error-card">
@@ -14,14 +35,14 @@
         <p>Lo sentimos, no pudimos encontrar el evento solicitado.</p>
         <button mat-raised-button color="primary" (click)="volverInicio()">
           <mat-icon>home</mat-icon>
-          Volver al inicio
+          Ir a la página principal
         </button>
       </mat-card-content>
     </mat-card>
   </div>
 
   <!-- Formulario de inscripción -->
-  <div *ngIf="!isLoadingEvento && !eventoNotFound" class="formulario-content">
+  <div *ngIf="eventoValid && !isLoadingEvento && !eventoNotFound" class="formulario-content">
     <mat-card class="formulario-card">
       <mat-card-header>
         <mat-card-title>
@@ -180,78 +201,94 @@
                   {{ getErrorMessage('telefono') }}
                 </mat-error>
               </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Tipo de participante</mat-label>
+                <mat-select formControlName="tipoParticipante">
+                  @for (tipoParticipante of tipoParticipantesDisponibles; track tipoParticipante.id) {
+                    <mat-option *ngIf="tipoParticipante.codigo!='PON'"
+                                [value]="tipoParticipante.id">{{ tipoParticipante.nombre }}
+                      ({{ tipoParticipante.codigo }})
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="f['tipoParticipante'].touched && f['tipoParticipante'].errors">
+                  {{ getErrorMessage('tipoParticipante') }}
+                </mat-error>
+              </mat-form-field>
             </div>
           </div>
+          @if (evento.ctrlComprobante === '1') {
+            <!-- Sección: Comprobante de Pago -->
+            <div class="form-section">
+              <div class="section-header">
+                <mat-icon>receipt</mat-icon>
+                <h3>Comprobante de Pago <span class="optional-text">(Opcional)</span></h3>
+              </div>
 
-          <!-- Sección: Comprobante de Pago -->
-          <div class="form-section">
-            <div class="section-header">
-              <mat-icon>receipt</mat-icon>
-              <h3>Comprobante de Pago <span class="optional-text">(Opcional)</span></h3>
-            </div>
+              <div class="comprobante-upload-section">
+                <!-- Vista previa de la imagen -->
+                <div class="preview-section" *ngIf="imagePreview">
+                  <div class="image-preview-wrapper">
+                    <img [src]="imagePreview"
+                         alt="Preview de comprobante"
+                         class="image-preview">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="remove-image-btn"
+                      (click)="removeImage()"
+                      matTooltip="Eliminar imagen">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                </div>
 
-            <div class="comprobante-upload-section">
-              <!-- Vista previa de la imagen -->
-              <div class="preview-section" *ngIf="imagePreview">
-                <div class="image-preview-wrapper">
-                  <img [src]="imagePreview"
-                       alt="Preview de comprobante"
-                       class="image-preview">
+                <!-- Área de carga -->
+                <div class="upload-area" *ngIf="!imagePreview">
+                  <input
+                    type="file"
+                    #fileInput
+                    (change)="onFileSelected($event)"
+                    accept="image/png,image/jpeg,image/jpg"
+                    style="display: none;">
+
+                  <div class="upload-content" (click)="fileInput.click()">
+                    <mat-icon class="upload-icon">cloud_upload</mat-icon>
+                    <p class="upload-text">Haz clic para cargar tu comprobante de pago</p>
+                    <p class="upload-hint">PNG, JPG o JPEG (máx. 5MB)</p>
+                    <p class="upload-note">Si realizaste algún pago, adjunta aquí tu comprobante</p>
+                  </div>
+                </div>
+
+                <!-- Botón para cambiar imagen -->
+                <div class="change-image-section" *ngIf="imagePreview">
+                  <input
+                    type="file"
+                    #fileInput2
+                    (change)="onFileSelected($event)"
+                    accept="image/png,image/jpeg,image/jpg"
+                    style="display: none;">
+
                   <button
-                    mat-icon-button
+                    mat-stroked-button
                     type="button"
-                    class="remove-image-btn"
-                    (click)="removeImage()"
-                    matTooltip="Eliminar imagen">
-                    <mat-icon>close</mat-icon>
+                    (click)="fileInput2.click()"
+                    class="change-image-btn">
+                    <mat-icon>edit</mat-icon>
+                    Cambiar comprobante
                   </button>
                 </div>
-              </div>
 
-              <!-- Área de carga -->
-              <div class="upload-area" *ngIf="!imagePreview">
-                <input
-                  type="file"
-                  #fileInput
-                  (change)="onFileSelected($event)"
-                  accept="image/png,image/jpeg,image/jpg"
-                  style="display: none;">
-
-                <div class="upload-content" (click)="fileInput.click()">
-                  <mat-icon class="upload-icon">cloud_upload</mat-icon>
-                  <p class="upload-text">Haz clic para cargar tu comprobante de pago</p>
-                  <p class="upload-hint">PNG, JPG o JPEG (máx. 5MB)</p>
-                  <p class="upload-note">Si realizaste algún pago, adjunta aquí tu comprobante</p>
+                <!-- Información del archivo -->
+                <div class="file-info" *ngIf="selectedFileName">
+                  <mat-icon class="info-icon">info</mat-icon>
+                  <span>Archivo: <strong>{{ selectedFileName }}</strong></span>
+                  <span *ngIf="selectedFileSize"> ({{ selectedFileSize }})</span>
                 </div>
               </div>
-
-              <!-- Botón para cambiar imagen -->
-              <div class="change-image-section" *ngIf="imagePreview">
-                <input
-                  type="file"
-                  #fileInput2
-                  (change)="onFileSelected($event)"
-                  accept="image/png,image/jpeg,image/jpg"
-                  style="display: none;">
-
-                <button
-                  mat-stroked-button
-                  type="button"
-                  (click)="fileInput2.click()"
-                  class="change-image-btn">
-                  <mat-icon>edit</mat-icon>
-                  Cambiar comprobante
-                </button>
-              </div>
-
-              <!-- Información del archivo -->
-              <div class="file-info" *ngIf="selectedFileName">
-                <mat-icon class="info-icon">info</mat-icon>
-                <span>Archivo: <strong>{{ selectedFileName }}</strong></span>
-                <span *ngIf="selectedFileSize"> ({{ selectedFileSize }})</span>
-              </div>
             </div>
-          </div>
+          }
 
           <!-- Términos y Condiciones -->
           <div class="form-section">
@@ -273,13 +310,23 @@
             <mat-icon class="info-icon">info</mat-icon>
             <div class="info-content">
               <h4>Información Importante</h4>
-              <ul>
-                <li>Su inscripción quedará en estado <strong>PENDIENTE</strong> hasta ser aprobada por el administrador.</li>
-                <li>Recibirá un correo de confirmación cuando su inscripción sea procesada.</li>
-                <li>Asegúrese de que todos los datos sean correctos antes de enviar.</li>
-                <li>El comprobante de pago es opcional pero ayudará a agilizar su inscripción.</li>
-                <li>Una vez aprobada su inscripción, podrá descargar su certificado de participación.</li>
-              </ul>
+              @if (evento?.observaciones) {
+                <ul>
+                  <li *ngFor="let obs of observacionesList">
+                    {{ obs }}
+                  </li>
+                </ul>
+              } @else {
+                <ul>
+                  <li>Su inscripción quedará en estado <strong>PENDIENTE</strong> hasta ser aprobada por el
+                    administrador.
+                  </li>
+                  <li>Recibirá un correo de confirmación cuando su inscripción sea procesada.</li>
+                  <li>Asegúrese de que todos los datos sean correctos antes de enviar.</li>
+                  <li>El comprobante de pago es opcional pero ayudará a agilizar su inscripción.</li>
+                  <li>Una vez aprobada su inscripción, podrá descargar su certificado de participación.</li>
+                </ul>
+              }
             </div>
           </div>
 
@@ -319,11 +366,11 @@
             <div class="contacto-info">
               <a href="mailto:soporte@unprg.edu.pe" class="contacto-link">
                 <mat-icon>email</mat-icon>
-                mail
+                {{ evento.tbUsuario.tbPersona.email }}
               </a>
               <a href="tel:+51074283800" class="contacto-link">
                 <mat-icon>phone</mat-icon>
-                (074) 283800
+                {{ evento.tbUsuario.tbPersona.telefono }}
               </a>
             </div>
           </div>
