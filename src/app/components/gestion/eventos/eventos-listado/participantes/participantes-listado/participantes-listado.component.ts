@@ -1,11 +1,10 @@
-import {Component, inject, Inject, OnInit} from '@angular/core';
+import {Component, computed, inject, Inject, OnInit, signal, Signal, WritableSignal} from '@angular/core';
 import {AgGridAngularCustomComponent} from "~shared/components/ag-grid-angular-custom/ag-grid-angular-custom.component";
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {ColDef} from "ag-grid-community";
 import {TbCertificateService, TbParticipanteService} from "app/services";
 import {TbEvento, TbParticipante} from "~interfaces/index";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
-import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {
@@ -44,15 +43,18 @@ export class ParticipantesListadoComponent implements OnInit {
   private readonly _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
   private readonly _tbCertificateService: TbCertificateService = inject(TbCertificateService);
   private readonly _matDialog: MatDialog = inject(MatDialog);
-  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly _dialogRef: MatDialogRef<ParticipantesListadoComponent> = inject(MatDialogRef<ParticipantesListadoComponent>);
   private readonly _toastUtilService = inject(ToastUtilService);
   private readonly _messageUtilService = inject(MessageUtilService);
 
 
-  rowData: TbParticipante[] = [];
+  rowData = signal<TbParticipante[]>([]);
 
-  disabledAdd = () => this.evento.estado != EstadoEventoEnum.Programado;
+  countParticipantes = computed(() => this.data.evento.maxParticipantes - this.rowData().length );
+
+  disabledAdd = computed(() =>
+    this.countParticipantes() === 0 || this.evento.estado !== EstadoEventoEnum.Programado
+  );
 
   evento: TbEvento;
 
@@ -101,7 +103,7 @@ export class ParticipantesListadoComponent implements OnInit {
         const estado = stringAEnumParticipante(valueAStringParticipante(params.value)) || 'Pendiente';
         const colorClass =
           estado === EstadoParticipanteEnum.Activo ? 'text-success' :
-          estado === EstadoParticipanteEnum.Inactivo ? 'text-danger' :estado=== EstadoParticipanteEnum.Completado? 'text-purple' : 'text-warning';
+            estado === EstadoParticipanteEnum.Inactivo ? 'text-danger' : estado === EstadoParticipanteEnum.Completado ? 'text-purple' : 'text-warning';
         return `<span class="${colorClass} font-weight-bold"> <strong>${valueAStringParticipante(params.value)}</strong> </span>`;
       }
     },
@@ -134,12 +136,14 @@ export class ParticipantesListadoComponent implements OnInit {
       label: 'Descargar Certificado en formato WORD',
       icon: 'download',
       action: "downloadWord",
+      color: '#00A1FF',
       disabled: (rowData) => this.evento.estado !== EstadoEventoEnum.Finalizado || rowData.estado !== EstadoParticipanteEnum.Activo,
     },
     {
       label: 'Descargar Certificado en formato PDF',
       icon: 'picture_as_pdf',
       action: "downloadPdf",
+      color: '#DC3545',
       disabled: (rowData) => this.evento.estado !== EstadoEventoEnum.Finalizado || rowData.estado !== EstadoParticipanteEnum.Activo,
     },
   ];
@@ -157,7 +161,7 @@ export class ParticipantesListadoComponent implements OnInit {
 
     this._tbParticipanteService.findAllByIdEvento(this.data.evento.id).subscribe({
       next: (res) => {
-        this.rowData = res;
+        this.rowData.set(res);
       },
       error: (error) => {
         this._toastUtilService.error('Error al cargar los participantes');
@@ -321,9 +325,9 @@ export class ParticipantesListadoComponent implements OnInit {
   onDelete(rowData: TbParticipante) {
 
     const nombreCompleto = `${rowData.tbPersona?.nombres || ''} ${rowData.tbPersona?.apellidoPaterno || ''}`.trim();
-    const confirmMessage = this._messageUtilService.confirm('Eliminar participante',`¿Estás seguro de eliminar al participante "${nombreCompleto}" (DNI: ${rowData.tbPersona?.dni})?`)
+    const confirmMessage = this._messageUtilService.confirm('Eliminar participante', `¿Estás seguro de eliminar al participante "${nombreCompleto}" (DNI: ${rowData.tbPersona?.dni})?`)
 
-    confirmMessage.subscribe(res=>{
+    confirmMessage.subscribe(res => {
       if (res) {
         this._tbParticipanteService.delete(rowData).subscribe({
           next: (response) => {

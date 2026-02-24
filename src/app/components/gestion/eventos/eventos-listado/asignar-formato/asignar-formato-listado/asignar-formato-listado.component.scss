@@ -168,16 +168,17 @@ mat-card-header {
 }
 
 // Grid container
-.grid-container {
-  margin: 16px 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  overflow: hidden;
-
-  .ag-theme-alpine {
-    border-radius: 8px;
-  }
-}
+//.grid-container {
+//  margin: 16px 0;
+//  border: 1px solid #ddd;
+//  padding: 8px;
+//  border-radius: 8px;
+//  overflow: hidden;
+//
+//  .ag-theme-alpine {
+//    border-radius: 8px;
+//  }
+//}
 
 // Selected firmas section
 .selected-firmas-section {
@@ -425,3 +426,5 @@ button {
 .justify-content-end { justify-content: flex-end; }
 .align-items-center { align-items: center; }
 .gap-2 { gap: 8px; }
+
+

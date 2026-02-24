@@ -14,7 +14,8 @@ import {
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {TbEventoFormatoCertificadoService, TbFormatoCertificadoService, TbTipoParticipanteService} from "app/services";
-import {MatSnackBar} from "@angular/material/snack-bar";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -55,7 +56,8 @@ export class AsignarFormatoRegistroComponent implements OnInit {
   private readonly _tbTipoParticipanteService: TbTipoParticipanteService = inject(TbTipoParticipanteService);
   private readonly _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
   private readonly _tbEventoFormatoCertificadoService: TbEventoFormatoCertificadoService = inject(TbEventoFormatoCertificadoService);
-  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
 
   asignarFormatoForm!: FormGroup;
 
@@ -87,7 +89,6 @@ export class AsignarFormatoRegistroComponent implements OnInit {
       if(this.asignarFormatoForm.valid){
         const formaData = this.asignarFormatoForm.value as FormData;
 
-        console.log(formaData);
         const sendData: TbEventoFormatoCertificado = {
           id: {
             idtbEvento: this.data.evento.id,
@@ -99,24 +100,13 @@ export class AsignarFormatoRegistroComponent implements OnInit {
         this._tbEventoFormatoCertificadoService.insert(sendData).subscribe({
           next: (res) => {
             this._dialogRef.close({success: true, data: res});
-            this.showMessage('Formato asignado correctamente', 'success');
+            this._toastUtilService.success('Formato asignado correctamente');
           },
           error: (error) => {
-            this.showMessage('Error al asignar formato', 'error');
+            this._toastUtilService.error('Error al asignar formato');
           }
         });
       }
-  }
-
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
   }
 
 
@@ -148,7 +138,7 @@ export class AsignarFormatoRegistroComponent implements OnInit {
         this.formatoCertificadosDisponibles = formatoCertificado;
       },
       error: (error) => {
-        console.error('Error al cargar los formatos:', error);
+        this._toastUtilService.error('Error al cargar los formatos disponibles');
       }
     });
   }
@@ -159,7 +149,7 @@ export class AsignarFormatoRegistroComponent implements OnInit {
         this.tipoParticipantesDisponibles = tipoParticipantes;
       },
       error: (error) => {
-        console.error('Error al cargar tipos de participante:', error);
+        this._toastUtilService.error('Error al cargar los tipos de participante disponibles');
       }
     });
   }

@@ -11,6 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CommonModule } from '@angular/common';
 import { TbFormatoCertificado, TbUsuario } from "~shared/interfaces";
 import { TbFormatoCertificadoService, TbUsuarioService } from "app/services";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -43,10 +44,12 @@ interface DialogData {
 export class FormatosRegistroComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
-  private _formBuilder: FormBuilder = inject(FormBuilder);
-  private _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
-  private _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
-  private _dialogRef: MatDialogRef<FormatosRegistroComponent> = inject(MatDialogRef<FormatosRegistroComponent>);
+  private readonly _formBuilder: FormBuilder = inject(FormBuilder);
+  private readonly _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
+  private readonly _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
+  private readonly _dialogRef: MatDialogRef<FormatosRegistroComponent> = inject(MatDialogRef<FormatosRegistroComponent>);
+  private readonly _toastUtilService = inject(ToastUtilService);
+
 
   formatoForm!: FormGroup;
   usuarios: TbUsuario[] = [];
@@ -83,8 +86,7 @@ export class FormatosRegistroComponent implements OnInit {
     this.formatoForm = this._formBuilder.group({
       codigo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(20)]],
       nombreFormato: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-      idtbUsuario: ['', [Validators.required]],
-      descripcion: ['', [Validators.maxLength(500)]]
+      observaciones: ['', [Validators.maxLength(500)]]
     });
   }
 
@@ -105,8 +107,7 @@ export class FormatosRegistroComponent implements OnInit {
       this.formatoForm.patchValue({
         codigo: formato.codigo || '',
         nombreFormato: formato.nombreFormato || '',
-        idtbUsuario: formato.idtbUsuario || formato.tbUsuario?.id || '',
-        descripcion: formato.rutaFormato || ''
+        observaciones: formato.observaciones || ''
       });
 
       // Si hay un archivo, mostrar información
@@ -214,18 +215,29 @@ export class FormatosRegistroComponent implements OnInit {
       const formatoData: TbFormatoCertificado = {
         codigo: formData.codigo,
         nombreFormato: formData.nombreFormato,
-        idtbUsuario: formData.idtbUsuario,
-        tbUsuario: {
-          id: formData.idtbUsuario
-        }
+        observaciones: formData.observaciones,
+        rutaFormato: this.data.formato?.rutaFormato // Mantener ruta existente si no se selecciona nuevo archivo
       };
 
-      if (this.isEditMode) {
-        formatoData.id = this.data.formato.id;
-        this.updateFormato(formatoData);
-      } else {
-        this.createFormato(formatoData);
-      }
+      this._tbFormatoCertificadoService.existFile(this.selectedFile).subscribe({
+        next: (existingFormato) => {
+          if (existingFormato) {
+            this.isLoading = false;
+            this._toastUtilService.warning('Ya existe un formato con el mismo archivo. Por favor seleccione otro archivo o cambie el nombre del archivo.');
+          }else{
+            if (this.isEditMode) {
+              formatoData.id = this.data.formato.id;
+              this.updateFormato(formatoData);
+            } else {
+              this.createFormato(formatoData);
+            }
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          this._toastUtilService.error('Error al verificar el archivo. Por favor intente nuevamente.');
+        }
+      });
     } else {
       this.markFormGroupTouched();
     }
@@ -299,7 +311,7 @@ export class FormatosRegistroComponent implements OnInit {
       codigo: 'Código',
       nombreFormato: 'Nombre del formato',
       idtbUsuario: 'Usuario responsable',
-      descripcion: 'Descripción'
+      observaciones: 'Observaciones'
     };
     return labels[fieldName] || fieldName;
   }
@@ -316,9 +328,9 @@ export class FormatosRegistroComponent implements OnInit {
   }
 
   getFileIcon(): string {
-    if (this.selectedFile?.name.toLowerCase().endsWith('.docx')) {
-      return 'description'; // Icono para DOCX
-    }
+    // if (this.selectedFile?.name.toLowerCase().endsWith('.docx')) {
+    //   return 'description'; // Icono para DOCX
+    // }
     return 'description'; // Icono genérico para documentos
   }
 }

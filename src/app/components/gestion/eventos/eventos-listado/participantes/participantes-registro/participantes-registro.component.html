@@ -156,8 +156,7 @@
             <mat-label>Tipo de participante</mat-label>
             <mat-select formControlName="tipoParticipante" [disabled]="isReadOnlyMode">
               @for (tipoParticipante of tipoParticipantesDisponibles; track tipoParticipante.id) {
-                <mat-option [value]="tipoParticipante.id">{{ tipoParticipante.nombre }} ({{ tipoParticipante.codigo }}
-                  )
+                <mat-option [value]="tipoParticipante.id">{{ tipoParticipante.nombre }} ({{ tipoParticipante.codigo }})
                 </mat-option>
               }
             </mat-select>

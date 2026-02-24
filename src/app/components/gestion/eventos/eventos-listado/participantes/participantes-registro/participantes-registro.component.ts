@@ -17,6 +17,7 @@ import {Observable, of} from 'rxjs';
 import {startWith, debounceTime, distinctUntilChanged, switchMap, catchError} from 'rxjs/operators';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -51,12 +52,13 @@ interface DialogData {
   styleUrls: ['./participantes-registro.component.scss']
 })
 export class ParticipantesRegistroComponent implements OnInit {
-  private _formBuilder: FormBuilder = inject(FormBuilder);
-  private _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
-  private _tbTipoParticipanteService: TbTipoParticipanteService = inject(TbTipoParticipanteService);
-  private _tbPersonaService: TbPersonaService = inject(TbPersonaService);
-  private _dialogRef: MatDialogRef<ParticipantesRegistroComponent> = inject(MatDialogRef<ParticipantesRegistroComponent>);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _formBuilder: FormBuilder = inject(FormBuilder);
+  private readonly _tbParticipanteService: TbParticipanteService = inject(TbParticipanteService);
+  private readonly _tbTipoParticipanteService: TbTipoParticipanteService = inject(TbTipoParticipanteService);
+  private readonly _tbPersonaService: TbPersonaService = inject(TbPersonaService);
+  private readonly _dialogRef: MatDialogRef<ParticipantesRegistroComponent> = inject(MatDialogRef<ParticipantesRegistroComponent>);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _toastUtilService: ToastUtilService = inject(ToastUtilService);
 
   participanteForm!: FormGroup;
   isLoading = false;
@@ -111,7 +113,7 @@ export class ParticipantesRegistroComponent implements OnInit {
       personaBusqueda: [''],
 
       // Datos de persona
-      dni: ['', [Validators.required,  Validators.minLength(8), Validators.maxLength(8),  Validators.pattern(/^\d{8}$/)]],
+      dni: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(8), Validators.pattern(/^\d{8}$/)]],
       codigoEstudiante: ['', [Validators.minLength(7), Validators.maxLength(7)]],
       nombres: ['', [Validators.required, Validators.minLength(2)]],
       apellidoPaterno: ['', [Validators.required, Validators.minLength(2)]],
@@ -121,7 +123,7 @@ export class ParticipantesRegistroComponent implements OnInit {
 
       // Datos de participación
       tipoParticipante: ['', [Validators.required]],
-      estado: ['Activo', [Validators.required]],
+      estado: ['3', [Validators.required]],
       fechaInscripcion: [new Date(), [Validators.required]],
       nota: ['', [Validators.min(0), Validators.max(20)]]
     });
@@ -457,6 +459,7 @@ export class ParticipantesRegistroComponent implements OnInit {
         this._dialogRef.close({success: true, data: response, action: 'create'});
       },
       error: (error) => {
+        this._toastUtilService.error('Error al registrar participante. Por favor, inténtelo nuevamente.');
         this.isLoading = false;
       }
     });

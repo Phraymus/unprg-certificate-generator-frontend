@@ -11,7 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { CommonModule } from '@angular/common';
 import { TbFirma } from "~shared/interfaces";
 import { TbFirmaService } from "app/services";
-import { MatSnackBar } from '@angular/material/snack-bar';
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -45,7 +45,8 @@ export class FirmasRegistroComponent implements OnInit {
   private _formBuilder: FormBuilder = inject(FormBuilder);
   private _tbFirmaService: TbFirmaService = inject(TbFirmaService);
   private _dialogRef: MatDialogRef<FirmasRegistroComponent> = inject(MatDialogRef<FirmasRegistroComponent>);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _toastUtilService = inject(ToastUtilService);
+
 
   firmaForm!: FormGroup;
   isLoading = false;
@@ -129,26 +130,26 @@ export class FirmasRegistroComponent implements OnInit {
       // Validar tipo de archivo
       const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
       if (!allowedTypes.includes(file.type)) {
-        this.showMessage('Solo se permiten archivos PNG, JPG o JPEG', 'error');
+        this._toastUtilService.warning('Solo se permiten archivos PNG, JPG o JPEG');
         return;
       }
 
       // Validar tamaño inicial (máximo 5MB antes de comprimir)
       const maxSize = 5 * 1024 * 1024; // 5MB
       if (file.size > maxSize) {
-        this.showMessage('La imagen no debe superar los 5MB', 'error');
+        this._toastUtilService.warning('La imagen no debe superar los 5MB');
         return;
       }
 
       // Comprimir imagen si es mayor a 1MB
       if (file.size > 1024 * 1024) {
         try {
-          this.showMessage('Comprimiendo imagen...', 'info');
+          this._toastUtilService.info('Comprimiendo imagen...');
           file = await this.compressImage(file);
-          this.showMessage('Imagen comprimida exitosamente', 'success');
+          this._toastUtilService.success('Imagen comprimida exitosamente');
         } catch (error) {
           console.error('Error al comprimir:', error);
-          this.showMessage('Error al comprimir la imagen', 'error');
+          this._toastUtilService.error('Error al comprimir la imagen');
           return;
         }
       }
@@ -271,7 +272,7 @@ export class FirmasRegistroComponent implements OnInit {
           this.saveFirma(firmaData);
         }).catch(error => {
           console.error('Error al convertir imagen:', error);
-          this.showMessage('Error al procesar la imagen', 'error');
+          this._toastUtilService.error('Error al procesar la imagen');
           this.isLoading = false;
         });
       } else if (this.imageRemoved) {
@@ -325,13 +326,11 @@ export class FirmasRegistroComponent implements OnInit {
     this._tbFirmaService.insert(firmaData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.showMessage('Firma creada exitosamente', 'success');
         this._dialogRef.close({ success: true, data: response, action: 'create' });
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al crear firma:', error);
-        this.showMessage('Error al crear la firma', 'error');
+        this._toastUtilService.error('Error al crear la firma');
       }
     });
   }
@@ -340,13 +339,11 @@ export class FirmasRegistroComponent implements OnInit {
     this._tbFirmaService.update(firmaData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.showMessage('Firma actualizada exitosamente', 'success');
         this._dialogRef.close({ success: true, data: response, action: 'update' });
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al actualizar firma:', error);
-        this.showMessage('Error al actualizar la firma', 'error');
+        this._toastUtilService.error('Error al actualizar la firma');
       }
     });
   }
@@ -360,17 +357,6 @@ export class FirmasRegistroComponent implements OnInit {
 
   onCancel() {
     this._dialogRef.close({ success: false });
-  }
-
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
   }
 
   // Getters para facilitar el acceso a los controles del formulario

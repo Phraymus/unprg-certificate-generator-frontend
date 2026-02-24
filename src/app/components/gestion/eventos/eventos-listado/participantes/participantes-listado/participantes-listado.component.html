@@ -11,12 +11,17 @@
       <div class="evento-info">
         <small>Código: {{ data.evento.codigo }} |
           Fechas: {{ data.evento.fechaInicio }} - {{ data.evento.fechaFin }}</small>
+        <h6 class="mt-4">
+          Cupos disponibles:
+          {{countParticipantes()}}
+        </h6>
       </div>
     </mat-card-title>
   </mat-card-header>
+
   <mat-card-content class="b-t-1">
     <app-ag-grid-angular-custom
-      [rowData]="rowData"
+      [rowData]="rowData()"
       [columnDefs]="colDefs"
       [showActions]="true"
       [showAddButton]="true"

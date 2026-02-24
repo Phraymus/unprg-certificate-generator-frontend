@@ -6,11 +6,12 @@ import { TbFirmaService } from "app/services";
 import { TbFirma } from "~shared/interfaces";
 import { MatDialog } from "@angular/material/dialog";
 import { FirmasRegistroComponent } from "app/components/gestion/firmas/firmas-registro/firmas-registro.component";
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {MenuOption} from "~shared/classes/ActionButtonsComponent";
 import {
   CertificadoDigitalRegistroComponent
 } from "app/components/gestion/firmas/firmas-listado/certificado-digital-registro/certificado-digital-registro.component";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 // Cell Renderer para mostrar imagen de firma
 class ImageCellRenderer {
@@ -92,10 +93,11 @@ class EstadoCellRenderer {
   styleUrl: './firmas-listado.component.scss'
 })
 export class FirmasListadoComponent implements OnInit {
-  private _tbFirmaService: TbFirmaService = inject(TbFirmaService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
-  private _dialog: MatDialog = inject(MatDialog);
+  private readonly _tbFirmaService: TbFirmaService = inject(TbFirmaService);
+  private readonly _matDialog: MatDialog = inject(MatDialog);
+  private readonly _dialog: MatDialog = inject(MatDialog);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
 
   rowData: TbFirma[] = [];
 
@@ -103,7 +105,8 @@ export class FirmasListadoComponent implements OnInit {
     {
       label: 'Agregar certificado digital',
       icon: 'folder',
-      action: "asignCertificateDigital"
+      action: "asignCertificateDigital",
+      color: '#FFAE1F'
     }
   ];
 
@@ -150,8 +153,7 @@ export class FirmasListadoComponent implements OnInit {
         }));
       },
       error: (error) => {
-        console.error('Error al cargar firmas:', error);
-        this.showMessage('Error al cargar las firmas', 'error');
+        this._toastUtilService.error('Error al cargar las firmas');
       }
     });
   }
@@ -171,10 +173,6 @@ export class FirmasListadoComponent implements OnInit {
     return buffer;
   }
 
-  // Eventos del grid
-  onGridReady(event: any) {
-    console.log('Grid listo:', event);
-  }
 
   // Eventos de los botones
   onAdd() {
@@ -195,7 +193,7 @@ export class FirmasListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'create') {
-          this.showMessage('Firma creada exitosamente', 'success');
+          this._toastUtilService.success('Firma creada exitosamente');
           this.loadFirmas();
         }
       }
@@ -203,7 +201,6 @@ export class FirmasListadoComponent implements OnInit {
   }
 
   onEdit(rowData: TbFirma) {
-    console.log('Editando firma:', rowData);
 
     const data = {
       action: 'Editar' as const,
@@ -222,7 +219,7 @@ export class FirmasListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'update') {
-          this.showMessage('Firma actualizada exitosamente', 'success');
+          this._toastUtilService.success('Firma actualizada exitosamente');
           this.loadFirmas();
         }
       }
@@ -230,8 +227,6 @@ export class FirmasListadoComponent implements OnInit {
   }
 
   onView(rowData: TbFirma) {
-    console.log('Viendo detalles:', rowData);
-
     const data = {
       action: 'Ver' as const,
       title: 'Detalles de la Firma',
@@ -248,34 +243,21 @@ export class FirmasListadoComponent implements OnInit {
   }
 
   onDelete(rowData: TbFirma) {
-    console.log('Eliminando:', rowData);
-
     const confirmMessage = `¿Estás seguro de eliminar la firma "${rowData.nombre}" (${rowData.codigo})?`;
 
-    if (confirm(confirmMessage)) {
-      this._tbFirmaService.delete(rowData).subscribe({
-        next: (response) => {
-          this.showMessage('Firma eliminada exitosamente', 'success');
-          this.loadFirmas();
-        },
-        error: (error) => {
-          console.error('Error al eliminar firma:', error);
-          this.showMessage('Error al eliminar la firma', 'error');
-        }
-      });
-    }
-  }
-
-  // Métodos auxiliares
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
+    this._messageUtilService.confirm('Eliminar firma' ,confirmMessage).subscribe(confirmed => {
+      if (confirmed) {
+        this._tbFirmaService.delete(rowData).subscribe({
+          next: (response) => {
+            this._toastUtilService.success('Firma eliminada exitosamente');
+            this.loadFirmas();
+          },
+          error: (error) => {
+            this._toastUtilService.error('Error al eliminar la firma');
+          }
+        });
+      }
+    });
   }
 
   // Método público para exportar si lo necesitas
@@ -302,10 +284,9 @@ export class FirmasListadoComponent implements OnInit {
       link.click();
       URL.revokeObjectURL(url);
 
-      this.showMessage('Lista de firmas exportada exitosamente', 'success');
+      this._toastUtilService.success('Lista de firmas exportada exitosamente');
     } catch (error) {
-      console.error('Error al exportar:', error);
-      this.showMessage('Error al exportar los datos', 'error');
+      this._toastUtilService.error('Error al exportar los datos');
     }
   }
 
@@ -321,7 +302,7 @@ export class FirmasListadoComponent implements OnInit {
     if ($event.action === 'asignCertificateDigital') {
       this.asignarCertificadoDigital($event.data);
     }else{
-      this.showMessage(`Acción desconocida: ${$event.action}`);
+      this._toastUtilService.warning(`Acción desconocida: ${$event.action}`);
     }
   }
 

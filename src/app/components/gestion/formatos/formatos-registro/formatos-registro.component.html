@@ -36,21 +36,6 @@
             </mat-error>
           </mat-form-field>
         </div>
-
-        <div class="col-md-6">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Usuario Responsable</mat-label>
-            <mat-select formControlName="idtbUsuario" [disabled]="isReadOnlyMode">
-              <mat-option value="">Seleccione un usuario</mat-option>
-              <mat-option *ngFor="let usuario of usuarios" [value]="usuario.id">
-                {{ usuario.usuario }} - {{ usuario.tbPersona?.nombres }} {{ usuario.tbPersona?.apellidoPaterno }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="f['idtbUsuario'].touched && f['idtbUsuario'].errors && !isReadOnlyMode">
-              {{ getErrorMessage('idtbUsuario') }}
-            </mat-error>
-          </mat-form-field>
-        </div>
       </div>
 
       <div class="row">
@@ -187,13 +172,13 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Descripción o Notas</mat-label>
             <textarea matInput
-                      formControlName="descripcion"
+                      formControlName="observaciones"
                       rows="3"
                       placeholder="Descripción adicional del formato (opcional)"
                       [readonly]="isReadOnlyMode"
                       maxlength="500">
             </textarea>
-            <mat-hint>{{ f['descripcion'].value?.length || 0 }}/500</mat-hint>
+            <mat-hint>{{ f['observaciones'].value?.length || 0 }}/500</mat-hint>
           </mat-form-field>
         </div>
       </div>

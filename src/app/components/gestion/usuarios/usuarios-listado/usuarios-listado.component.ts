@@ -6,8 +6,9 @@ import { TbUsuarioService } from "app/services";
 import { TbUsuario } from "~shared/interfaces";
 import { MatDialog } from "@angular/material/dialog";
 import { UsuariosRegistroComponent } from "app/components/gestion/usuarios/usuarios-registro/usuarios-registro.component";
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {EstadoGenericoEnum, stringAEnumGenerico, valueAStringEnumGenerico} from "~shared/enums/EstadoGenericoEnum";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 @Component({
   selector: 'app-usuarios-listado',
@@ -22,9 +23,10 @@ import {EstadoGenericoEnum, stringAEnumGenerico, valueAStringEnumGenerico} from 
   styleUrl: './usuarios-listado.component.scss'
 })
 export class UsuariosListadoComponent implements OnInit {
-  private _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
+  private readonly _matDialog: MatDialog = inject(MatDialog);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
 
   rowData: TbUsuario[] = [];
 
@@ -65,15 +67,9 @@ export class UsuariosListadoComponent implements OnInit {
         this.rowData = res;
       },
       error: (error) => {
-        console.error('Error al cargar usuarios:', error);
-        this.showMessage('Error al cargar los usuarios', 'error');
+        this._toastUtilService.error('Error al cargar los usuarios');
       }
     });
-  }
-
-  // Eventos del grid
-  onGridReady(event: any) {
-    console.log('Grid listo:', event);
   }
 
   // Eventos de los botones
@@ -95,7 +91,7 @@ export class UsuariosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'create') {
-          this.showMessage('Usuario creado exitosamente', 'success');
+          this._toastUtilService.success('Usuario creado exitosamente');
           this.loadUsuarios(); // Recargar la lista
         }
       }
@@ -120,7 +116,7 @@ export class UsuariosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'update') {
-          this.showMessage('Usuario actualizado exitosamente', 'success');
+          this._toastUtilService.success('Usuario actualizado exitosamente');
           this.loadUsuarios(); // Recargar la lista
         }
       }
@@ -147,29 +143,18 @@ export class UsuariosListadoComponent implements OnInit {
     const nombreCompleto = `${rowData.tbPersona?.nombres || ''} ${rowData.tbPersona?.apellidoPaterno || ''}`.trim();
     const confirmMessage = `¿Estás seguro de eliminar al usuario "${rowData.usuario}" (${nombreCompleto})?`;
 
-    if (confirm(confirmMessage)) {
-      this._tbUsuarioService.delete(rowData).subscribe({
-        next: (response) => {
-          this.showMessage('Usuario eliminado exitosamente', 'success');
-          this.loadUsuarios(); // Recargar la lista
-        },
-        error: (error) => {
-          console.error('Error al eliminar usuario:', error);
-          this.showMessage('Error al eliminar el usuario', 'error');
-        }
-      });
-    }
-  }
-
-  // Métodos auxiliares
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
+    this._messageUtilService.confirm('Confirmar eliminación', confirmMessage).subscribe(confirmed => {
+      if (confirmed) {
+        this._tbUsuarioService.delete(rowData).subscribe({
+          next: (response) => {
+            this._toastUtilService.success('Usuario eliminado exitosamente');
+            this.loadUsuarios(); // Recargar la lista
+          },
+          error: (error) => {
+            this._toastUtilService.error('Error al eliminar el usuario');
+          }
+        });
+      }
+    });
   }
 }

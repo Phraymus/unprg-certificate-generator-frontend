@@ -1,19 +1,20 @@
-import { Component, Inject, OnInit, inject } from '@angular/core';
-import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatSelectModule } from '@angular/material/select';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { CommonModule, NgIf } from '@angular/common';
-import { TbEvento, TbUsuario } from "~shared/interfaces";
-import { TbEventoService, TbUsuarioService } from "app/services";
+import {Component, Inject, OnInit, inject} from '@angular/core';
+import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialogModule} from '@angular/material/dialog';
+import {FormBuilder, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatNativeDateModule} from '@angular/material/core';
+import {MatSelectModule} from '@angular/material/select';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {CommonModule, NgIf} from '@angular/common';
+import {TbEvento, TbUsuario} from "~shared/interfaces";
+import {TbEventoService, TbUsuarioService} from "app/services";
 import {DateUtil} from "~shared/classes/DateUtil";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 interface DialogData {
   action: 'Registrar' | 'Editar' | 'Ver';
@@ -53,6 +54,7 @@ export class EventosRegistroComponent implements OnInit {
   private readonly _tbUsuarioService: TbUsuarioService = inject(TbUsuarioService);
   private readonly _dialogRef: MatDialogRef<EventosRegistroComponent> = inject(MatDialogRef<EventosRegistroComponent>);
   private readonly _dateUtil: DateUtil = new DateUtil();
+  private readonly _toastUtilService = inject(ToastUtilService);
 
   usuarios: TbUsuario[] = [];
 
@@ -89,7 +91,7 @@ export class EventosRegistroComponent implements OnInit {
       fechaFin: ['', [Validators.required]],
       idtbUsuario: ['', [Validators.required]],
       ctrlGrupos: [false],
-      maxParticipantes: [{ value: null, disabled: true }, [Validators.min(1)]],
+      maxParticipantes: [{value: null, disabled: true}, [Validators.min(1)]],
       ctrlComprobante: [false],
       observaciones: ['', [Validators.maxLength(500)]],
       estado: ['', [Validators.required, Validators.maxLength(1)]],
@@ -126,7 +128,7 @@ export class EventosRegistroComponent implements OnInit {
         this.usuarios = usuarios;
       },
       error: (error) => {
-        console.error('Error al cargar usuarios:', error);
+        this._toastUtilService.error('Error al cargar usuarios:' + error);
       }
     });
   }
@@ -143,8 +145,8 @@ export class EventosRegistroComponent implements OnInit {
       fin.setHours(0, 0, 0, 0);
 
       if (fin < inicio) {
-        fechaFin?.setErrors({ dateRange: true });
-        return { dateRange: true };
+        fechaFin?.setErrors({dateRange: true});
+        return {dateRange: true};
       }
     }
 
@@ -206,7 +208,7 @@ export class EventosRegistroComponent implements OnInit {
       nombre: formData.nombre,
       fechaInicio: formData.fechaInicio ? this.formatDateToISO(formData.fechaInicio) : undefined,
       fechaFin: formData.fechaFin ? this.formatDateToISO(formData.fechaFin) : undefined,
-      tbUsuario: { id: formData.idtbUsuario},
+      tbUsuario: {id: formData.idtbUsuario},
       ctrlGrupos: ctrlGrupos ? '1' : '0',
       maxParticipantes: ctrlGrupos ? formData.maxParticipantes : null,
       ctrlComprobante: ctrlComprobante ? '1' : '0',
@@ -233,11 +235,11 @@ export class EventosRegistroComponent implements OnInit {
     this._tbEventoService.insert(eventoData).subscribe({
       next: (evento) => {
         this.isLoading = false;
-        this._dialogRef.close({ success: true, data: evento, action: 'create' });
+        this._dialogRef.close({success: true, data: evento, action: 'create'});
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al crear evento:', error);
+        this._toastUtilService.error('Error al crear evento:' + error);
       }
     });
   }
@@ -246,11 +248,11 @@ export class EventosRegistroComponent implements OnInit {
     this._tbEventoService.update(eventoData).subscribe({
       next: (evento) => {
         this.isLoading = false;
-        this._dialogRef.close({ success: true, data: evento, action: 'update' });
+        this._dialogRef.close({success: true, data: evento, action: 'update'});
       },
       error: (error) => {
         this.isLoading = false;
-        console.error('Error al editar el evento:', error);
+        this._toastUtilService.error('Error al editar el evento:' + error);
       }
     });
   }
@@ -262,7 +264,7 @@ export class EventosRegistroComponent implements OnInit {
   }
 
   onCancel() {
-    this._dialogRef.close({ success: false });
+    this._dialogRef.close({success: false});
   }
 
   get f() {

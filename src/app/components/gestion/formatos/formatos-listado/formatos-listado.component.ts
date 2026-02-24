@@ -14,6 +14,8 @@ import {
 import {MatButton} from "@angular/material/button";
 // ✅ IMPORTAR EL NUEVO COMPONENTE DEL MODAL
 import {DiccionarioDatosModalComponent} from "./diccionario-datos-modal/diccionario-datos-modal.component";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 @Component({
   selector: 'app-formato-listado',
@@ -29,16 +31,18 @@ import {DiccionarioDatosModalComponent} from "./diccionario-datos-modal/dicciona
   styleUrl: './formatos-listado.component.scss'
 })
 export class FormatosListadoComponent implements OnInit {
-  private _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
-  private _tbFormatoCertificadoFirmaService: TbFormatoCertificadoFirmaService = inject(TbFormatoCertificadoFirmaService);
-  private _matDialog: MatDialog = inject(MatDialog);
-  private _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _tbFormatoCertificadoService: TbFormatoCertificadoService = inject(TbFormatoCertificadoService);
+  private readonly _tbFormatoCertificadoFirmaService: TbFormatoCertificadoFirmaService = inject(TbFormatoCertificadoFirmaService);
+  private readonly _matDialog: MatDialog = inject(MatDialog);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
 
   rowData: TbFormatoCertificado[] = [];
 
   colDefs: ColDef[] = [
-    {field: "codigo", headerName: "Código", width: 120},
-    {field: "nombreFormato", headerName: "Nombre del Formato", flex: 1, minWidth: 200},
+    {field: "codigo", headerName: "Código", width: 100, minWidth: 100},
+    {field: "nombreFormato", headerName: "Nombre del Formato", flex: 1, minWidth: 700},
     {
       field: "rutaFormato",
       headerName: "Archivo",
@@ -50,21 +54,17 @@ export class FormatosListadoComponent implements OnInit {
         }
         return '<span class="no-file">Sin archivo</span>';
       }
-    },
-    {
-      field: "tbUsuario.usuario",
-      headerName: "Creado por",
-      width: 130
-    },
+    }
   ];
 
   menuOptions: MenuOption[] = [
     {
       label: 'Asignar firmas',
       icon: 'edit',
-      action: "asignSignatures"
+      action: "asignSignatures",
+      color: '#FFAE1F'
     },
-    {label: 'Descargar formato', icon: 'download', action: "downloadTemplate"},
+    {label: 'Descargar formato',color: '#388E3C', icon: 'download', action: "downloadTemplate"},
   ];
 
   ngOnInit(): void {
@@ -77,8 +77,7 @@ export class FormatosListadoComponent implements OnInit {
         this.rowData = res;
       },
       error: (error) => {
-        console.error('Error al cargar formatos:', error);
-        this.showMessage('Error al cargar los formatos', 'error');
+        this._toastUtilService.error('Error al cargar los formatos');
       }
     });
   }
@@ -115,7 +114,7 @@ export class FormatosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'create') {
-          this.showMessage('Formato creado exitosamente', 'success');
+          this._toastUtilService.success('Formato creado exitosamente');
           this.loadFormatos();
         }
       }
@@ -142,7 +141,7 @@ export class FormatosListadoComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.action === 'update') {
-          this.showMessage('Formato actualizado exitosamente', 'success');
+          this._toastUtilService.success('Formato actualizado exitosamente');
           this.loadFormatos();
         }
       }
@@ -168,15 +167,13 @@ export class FormatosListadoComponent implements OnInit {
   }
 
   onDownload(rowData: TbFormatoCertificado) {
-    console.log('Descargando archivo:', rowData);
-
     if (!rowData.id) {
-      this.showMessage('No se puede descargar: ID no válido', 'error');
+      this._toastUtilService.error('No se puede descargar: ID no válido');
       return;
     }
 
     if (!rowData.rutaFormato) {
-      this.showMessage('No hay archivo asociado a este formato', 'warning');
+      this._toastUtilService.warning('No hay archivo asociado a este formato');
       return;
     }
 
@@ -194,77 +191,31 @@ export class FormatosListadoComponent implements OnInit {
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
 
-        this.showMessage('Archivo descargado exitosamente', 'success');
+        this._toastUtilService.success('Archivo descargado exitosamente');
       },
       error: (error) => {
-        console.error('Error al descargar archivo:', error);
-        this.showMessage('Error al descargar el archivo', 'error');
+        this._toastUtilService.error('Error al descargar el archivo');
       }
     });
   }
 
   onDelete(rowData: TbFormatoCertificado) {
-    console.log('Eliminando formato:', rowData);
-
     const confirmMessage = `¿Estás seguro de eliminar el formato "${rowData.nombreFormato}" (${rowData.codigo})?\n\nEsta acción también eliminará el archivo asociado.`;
 
-    if (confirm(confirmMessage)) {
-      this._tbFormatoCertificadoService.delete(rowData).subscribe({
-        next: (response) => {
-          this.showMessage('Formato eliminado exitosamente', 'success');
-          this.loadFormatos();
-        },
-        error: (error) => {
-          console.error('Error al eliminar formato:', error);
-          this.showMessage('Error al eliminar el formato', 'error');
-        }
-      });
-    }
-  }
+    this._messageUtilService.confirm('Confirmar eliminación', confirmMessage).subscribe(confirmed => {
+      if (confirmed) {
+        this._tbFormatoCertificadoService.delete(rowData).subscribe({
+          next: (response) => {
+            this._toastUtilService.success('Formato eliminado exitosamente');
+            this.loadFormatos();
+          },
+          error: (error) => {
+            this._toastUtilService.error('Error al eliminar el formato');
+          }
+        });
+      }
+    });
 
-  // Métodos auxiliares
-  private showMessage(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
-  }
-
-  // Método público para exportar desde el template si lo necesitas
-  public exportarFormatos() {
-    try {
-      const csvData = this.rowData.map(formato => ({
-        'Código': formato.codigo || '',
-        'Nombre del Formato': formato.nombreFormato || '',
-        'Archivo': formato.rutaFormato?.split('/').pop() || '',
-        'Creado por': formato.tbUsuario?.usuario || '',
-        'Fecha Creación': formato.fechaCreacion ? new Date(formato.fechaCreacion).toLocaleDateString() : '',
-        'Tamaño (bytes)': formato.tamanoArchivo || 0
-      }));
-
-      const headers = Object.keys(csvData[0]);
-      const csvContent = [
-        headers.join(','),
-        ...csvData.map(row => headers.map(header => `"${row[header as keyof typeof row] || ''}"`).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `formatos_certificado_${new Date().toISOString().split('T')[0]}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-
-      this.showMessage('Lista de formatos exportada exitosamente', 'success');
-    } catch (error) {
-      console.error('Error al exportar:', error);
-      this.showMessage('Error al exportar los datos', 'error');
-    }
   }
 
   onMenuAction($event: { action: string; data: any }) {
@@ -281,7 +232,7 @@ export class FormatosListadoComponent implements OnInit {
   }
 
   asignarFirmas(tbFormatoCertificado: TbFormatoCertificado) {
-    this.showMessage('Cargando firmas asignadas...', 'info');
+    this._toastUtilService.info('Cargando firmas asignadas...');
 
     this._tbFormatoCertificadoFirmaService
       .findAllByIdFormatoCertificado(tbFormatoCertificado.id!)
@@ -306,7 +257,7 @@ export class FormatosListadoComponent implements OnInit {
           dialogRef.afterClosed().subscribe(result => {
             if (result?.success) {
               const count = result.count || 0;
-              this.showMessage(`${count} firma(s) asignada(s) al formato exitosamente`, 'success');
+              this._toastUtilService.success(`${count} firma(s) asignada(s) al formato exitosamente`);
             }
           });
         },
@@ -328,7 +279,7 @@ export class FormatosListadoComponent implements OnInit {
           dialogRef.afterClosed().subscribe(result => {
             if (result?.success) {
               const count = result.count || 0;
-              this.showMessage(`${count} firma(s) asignada(s) al formato exitosamente`, 'success');
+              this._toastUtilService.success(`${count} firma(s) asignada(s) al formato exitosamente`);
             }
           });
         }

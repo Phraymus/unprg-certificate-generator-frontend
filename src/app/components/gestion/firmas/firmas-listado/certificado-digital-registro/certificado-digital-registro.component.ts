@@ -8,11 +8,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { TbCertificadoDigitalService } from 'app/services/tbCertificadoDigitalService.service';
 import { TbCertificadoDigitalUploadRequest } from '~interfaces/TbCertificadoDigitalUploadRequest.interface';
 import { TbCertificadoDigital } from '~interfaces/TbCertificadoDigital.interface';
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
 
 interface DialogData {
   firma: any; // ideal: TbFirma
@@ -37,10 +38,10 @@ interface DialogData {
   styleUrl: './certificado-digital-registro.component.scss',
 })
 export class CertificadoDigitalRegistroComponent implements OnInit {
-  private _fb = inject(FormBuilder);
-  private _dialogRef = inject(MatDialogRef<CertificadoDigitalRegistroComponent>);
-  private _snackBar = inject(MatSnackBar);
-  private _tbCertDigitalService = inject(TbCertificadoDigitalService);
+  private readonly _fb = inject(FormBuilder);
+  private readonly _dialogRef = inject(MatDialogRef<CertificadoDigitalRegistroComponent>);
+  private readonly _tbCertDigitalService = inject(TbCertificadoDigitalService);
+  private readonly _toastUtilService = inject(ToastUtilService);
 
   form!: FormGroup;
 
@@ -160,8 +161,7 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
         this.activo = this.certificados.find(x => this.isActivo(x)) || null;
       },
       error: (err) => {
-        console.error('Error al cargar certificados:', err);
-        this.showMessage('No se pudo cargar certificados digitales', 'error');
+        this._toastUtilService.error('No se pudo cargar certificados digitales');
       },
     });
   }
@@ -175,14 +175,14 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
 
     // Validar extensión
     if (!name.endsWith('.p12') && !name.endsWith('.pfx')) {
-      this.showMessage('Sube un archivo .p12 o .pfx', 'error');
+      this._toastUtilService.warning('Sube un archivo .p12 o .pfx');
       input.value = ''; // Limpiar input
       return;
     }
 
     // Validar tamaño (máximo 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      this.showMessage('El archivo no debe superar 10MB', 'error');
+      this._toastUtilService.warning('El archivo no debe superar 10MB');
       input.value = ''; // Limpiar input
       return;
     }
@@ -194,18 +194,18 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
   upload() {
     const idFirma = this.data?.firma?.id;
     if (!idFirma) {
-      this.showMessage('Firma inválida', 'error');
+      this._toastUtilService.error('Firma inválida');
       return;
     }
 
     if (!this.selectedFile) {
-      this.showMessage('Selecciona el archivo .p12/.pfx', 'error');
+      this._toastUtilService.error('Selecciona el archivo .p12/.pfx');
       return;
     }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.showMessage('Completa todos los campos requeridos', 'error');
+      this._toastUtilService.warning('Completa todos los campos requeridos');
       return;
     }
 
@@ -220,9 +220,7 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
     this._tbCertDigitalService.upload(req).subscribe({
       next: (response) => {
         this.isLoading = false;
-        console.log('Respuesta del servidor:', response);
-
-        this.showMessage('Certificado digital registrado correctamente', 'success');
+        this._toastUtilService.success('Certificado digital registrado correctamente');
 
         // Limpiar formulario
         this.selectedFile = null;
@@ -237,7 +235,6 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        console.error('Error al registrar certificado:', err);
 
         // Mostrar mensaje de error más específico
         let errorMsg = 'Error al registrar certificado digital';
@@ -249,7 +246,7 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
           errorMsg = err.message;
         }
 
-        this.showMessage(errorMsg, 'error');
+        this._toastUtilService.error(errorMsg);
       },
     });
   }
@@ -260,23 +257,13 @@ export class CertificadoDigitalRegistroComponent implements OnInit {
    * y desactiva los anteriores al hacer el upload.
    */
   activar(cert: TbCertificadoDigital) {
-    this.showMessage(
-      'El certificado se activa automáticamente al registrarlo. Los anteriores se desactivan.',
-      'info'
+    this._toastUtilService.info(
+      'El certificado se activa automáticamente al registrarlo. Los anteriores se desactivan.'
     );
   }
 
   cerrar() {
     this._dialogRef.close({ success: true });
-  }
-
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info') {
-    this._snackBar.open(message, 'Cerrar', {
-      duration: type === 'error' ? 5000 : 3000,
-      horizontalPosition: 'end',
-      verticalPosition: 'top',
-      panelClass: [`snackbar-${type}`],
-    });
   }
 
   get f() {

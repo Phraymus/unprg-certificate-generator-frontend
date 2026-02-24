@@ -3,7 +3,7 @@ import {GenericCrudService} from "~shared/classes/GenericCrud.service";
 import {TbFormatoCertificado} from "~shared/interfaces";
 import {HttpClient} from "@angular/common/http";
 import {environment} from "~environments/environment";
-import {Observable} from "rxjs";
+import {Observable, Observer, of} from "rxjs";
 import {map} from "rxjs/operators";
 import {ApiResponse} from "~shared/interfaces";
 
@@ -18,6 +18,22 @@ export class TbFormatoCertificadoService extends GenericCrudService<TbFormatoCer
     super(url, _http);
   }
 
+  // Método para saber si un archivo ya existe
+  existFile(archivo: File | null): Observable<TbFormatoCertificado | null> {
+    if (!archivo) {
+      return of(null);
+    }
+
+    const formData = new FormData();
+    formData.append('archivo', archivo, archivo.name);
+
+    return this._http
+      .post<ApiResponse<TbFormatoCertificado>>(`${this.url}/existFile`, formData)
+      .pipe(
+        map(res => res.data)
+      );
+  }
+
   // Método para subir archivo Word junto con los datos del formato
   insertWithFile(formatoData: TbFormatoCertificado, archivo: File): Observable<TbFormatoCertificado> {
     const formData = new FormData();
@@ -25,7 +41,7 @@ export class TbFormatoCertificadoService extends GenericCrudService<TbFormatoCer
     // Agregar datos del formato
     formData.append('codigo', formatoData.codigo || '');
     formData.append('nombreFormato', formatoData.nombreFormato || '');
-    formData.append('idtbUsuario', (formatoData.idtbUsuario || 0).toString());
+    formData.append('observaciones', formatoData.observaciones || '');
 
     // Agregar archivo
     formData.append('archivo', archivo, archivo.name);
@@ -43,7 +59,7 @@ export class TbFormatoCertificadoService extends GenericCrudService<TbFormatoCer
       formData.append('id', (formatoData.id || 0).toString());
       formData.append('codigo', formatoData.codigo || '');
       formData.append('nombreFormato', formatoData.nombreFormato || '');
-      formData.append('idtbUsuario', (formatoData.idtbUsuario || 0).toString());
+      formData.append('observaciones', formatoData.observaciones || '');
 
       // Agregar archivo
       formData.append('archivo', archivo, archivo.name);

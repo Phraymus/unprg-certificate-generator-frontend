@@ -10,8 +10,9 @@ import {MenuOption} from "~shared/classes/ActionButtonsComponent";
 import {
   AsignarFormatoRegistroComponent
 } from "app/components/gestion/eventos/eventos-listado/asignar-formato/asignar-formato-registro/asignar-formato-registro.component";
-import {MatSnackBar} from "@angular/material/snack-bar";
 import {TbEventoFormatoCertificadoService} from "app/services";
+import {ToastUtilService} from "~shared/components/toast-util/toast-util.service";
+import {MessageUtilService} from "~shared/components/message-util/message-util.service";
 
 interface DialogData {
   tbEvento: TbEvento;
@@ -36,27 +37,28 @@ export class AsignarFormatoListadoComponent {
 
   private readonly _dialogRef: MatDialogRef<AsignarFormatoListadoComponent> = inject(MatDialogRef<AsignarFormatoListadoComponent>);
   private readonly _matDialog: MatDialog = inject(MatDialog);
-  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly _tbEventoFormatoCertificadoService: TbEventoFormatoCertificadoService = inject(TbEventoFormatoCertificadoService);
+  private readonly _toastUtilService = inject(ToastUtilService);
+  private readonly _messageUtilService = inject(MessageUtilService);
 
   tbEvento: TbEvento;
   menuOptions: MenuOption[] = [];
   rowData: TbEventoFormatoCertificado[];
   colDefs: ColDef[] = [
-    {field: "tbFormatoCertificado.nombreFormato", headerName: "Nombre del Formato", flex: 1, minWidth: 200},
+    {field: "tbFormatoCertificado.nombreFormato", headerName: "Nombre del Formato", flex: 1, minWidth: 700},
     {field: "tbTipoParticipante.nombre", headerName: "Tipo de participante", flex: 1, minWidth: 200},
-    {
-      field: "tbFormatoCertificado.rutaFormato",
-      headerName: "Archivo",
-      width: 150,
-      cellRenderer: (params: any) => {
-        if (params.value) {
-          const fileName = params.value.split('/').pop() || 'Archivo';
-          return `<span class="file-link" title="${params.value}">${fileName}</span>`;
-        }
-        return '<span class="no-file">Sin archivo</span>';
-      }
-    },
+    // {
+    //   field: "tbFormatoCertificado.rutaFormato",
+    //   headerName: "Archivo",
+    //   width: 150,
+    //   cellRenderer: (params: any) => {
+    //     if (params.value) {
+    //       const fileName = params.value.split('/').pop() || 'Archivo';
+    //       return `<span class="file-link" title="${params.value}">${fileName}</span>`;
+    //     }
+    //     return '<span class="no-file">Sin archivo</span>';
+    //   }
+    // },
   ]
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: DialogData) {
@@ -95,29 +97,14 @@ export class AsignarFormatoListadoComponent {
     });
   }
 
-  private showMessage(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const config = {
-      duration: 3000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
-      panelClass: [`snackbar-${type}`]
-    };
-
-    this._snackBar.open(message, 'Cerrar', config);
-  }
-
   onDelete($event: any) {
-    this._tbEventoFormatoCertificadoService.delete($event).subscribe(res => {
-      this.showMessage('Asignación eliminada correctamente', 'success');
-      this.loadTbEventoFormatoCertificados();
-    })
-  }
-
-  onGridReady($event: any) {
-
-  }
-
-  handleMenuAction($event: { action: string; data: any }) {
-
+    this._messageUtilService.confirm('Confirmar eliminación', '¿Está seguro de que desea eliminar esta asignación?').subscribe(confirmed => {
+      if (confirmed) {
+        this._tbEventoFormatoCertificadoService.delete($event).subscribe(res => {
+          this._toastUtilService.success('Asignación eliminada correctamente');
+          this.loadTbEventoFormatoCertificados();
+        })
+      }
+    });
   }
 }
