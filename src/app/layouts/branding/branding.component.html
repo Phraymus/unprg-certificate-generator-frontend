@@ -1,275 +1,397 @@
-<nav class="bg-dark  navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
-  <div class="container ">
-    <a class="navbar-brand" href="#page-top"><img src="assets/images/logos/isotipo_unprg.png" style="height: 50px" /></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-      Menu
-      <i class="fas fa-bars ms-1"></i>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarResponsive">
-      <ul class="navbar-nav text-uppercase ms-auto py-4 py-lg-0">
-        <li class="nav-item"><a class="nav-link" href="#services">Servicios</a></li>
-        <li class="nav-item"><a class="nav-link" href="#about">Conócenos</a></li>
-        <li class="nav-item"><a class="nav-link" href="#team">Equipo</a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact">Contáctanos</a></li>
-      </ul>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertUNPRG — Certificados Digitales | Universidad Nacional Pedro Ruiz Gallo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0d1f3c;
+      --navy-2:  #162a50;
+      --gold:    #c9a84c;
+      --gold-lt: #e8c97a;
+      --cream:   #f7f3eb;
+      --text:    #1a1a2e;
+      --muted:   #5a6075;
+      --white:   #ffffff;
+      --radius:  12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 72px;
+      background: rgba(13, 31, 60, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+      transition: all .3s;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .nav-brand img { height: 44px; }
+    .nav-brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .nav-brand-text span:first-child {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem; color: var(--gold); letter-spacing: .5px;
+    }
+    .nav-brand-text span:last-child {
+      font-size: 0.65rem; color: rgba(255,255,255,0.55); letter-spacing: 1px; text-transform: uppercase;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.75); text-decoration: none; font-size: .85rem;
+      letter-spacing: .5px; text-transform: uppercase; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold-lt); }
+    .btn-login {
+      background: var(--gold); color: var(--navy);
+      padding: 9px 22px; border-radius: 6px; font-weight: 600;
+      font-size: .82rem; letter-spacing: .5px; text-transform: uppercase;
+      text-decoration: none; transition: background .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .btn-login:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #1e3a6e 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding-top: 72px;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .hero-glow {
+      position: absolute; width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,.15) 0%, transparent 70%);
+      top: -100px; right: -100px; pointer-events: none;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 760px; text-align: center; padding: 0 5%;
+      animation: fadeUp .8s ease both;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(201,168,76,.15); border: 1px solid rgba(201,168,76,.4);
+      color: var(--gold-lt); padding: 6px 18px; border-radius: 999px;
+      font-size: .75rem; letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 28px; font-weight: 600;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 900;
+      color: var(--white); line-height: 1.1; margin-bottom: 22px;
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero p {
+      color: rgba(255,255,255,0.65); font-size: 1.05rem;
+      max-width: 560px; margin: 0 auto 40px; line-height: 1.8;
+    }
+    .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--gold); color: var(--navy);
+      padding: 14px 36px; border-radius: 8px;
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      transition: all .2s; letter-spacing: .3px;
+    }
+    .btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,.3); }
+    .btn-outline {
+      border: 1.5px solid rgba(255,255,255,.35); color: var(--white);
+      padding: 14px 36px; border-radius: 8px; font-weight: 500;
+      font-size: .95rem; text-decoration: none; transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.35); font-size: .7rem; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .hero-scroll span { animation: bounce 2s infinite; }
+
+    /* ─── SERVICES ─── */
+    .section { padding: 100px 5%; }
+    .section-label {
+      display: inline-block; font-size: .7rem; letter-spacing: 2.5px;
+      text-transform: uppercase; color: var(--gold); font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 700;
+      color: var(--navy); margin-bottom: 16px;
+    }
+    .section-sub { color: var(--muted); max-width: 560px; line-height: 1.8; font-size: .98rem; }
+
+    #services { background: var(--cream); }
+    .services-header { text-align: center; margin-bottom: 64px; }
+    .services-header .section-sub { margin: 0 auto; }
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px; max-width: 1100px; margin: 0 auto;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(13,31,60,.08);
+      border-radius: var(--radius); padding: 40px 32px;
+      transition: transform .25s, box-shadow .25s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      transform: scaleX(0); transform-origin: left; transition: transform .3s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(13,31,60,.1); }
+    .card:hover::before { transform: scaleX(1); }
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: rgba(201,168,76,.12); display: flex; align-items: center;
+      justify-content: center; margin-bottom: 24px;
+    }
+    .card-icon i { font-size: 1.5rem; color: var(--gold); }
+    .card h3 { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+    .card p { color: var(--muted); font-size: .9rem; line-height: 1.75; }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--navy); }
+    #about .section-title { color: var(--white); }
+    #about .section-sub { color: rgba(255,255,255,.55); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      max-width: 1100px; margin: 64px auto 0; align-items: center;
+    }
+    .timeline { list-style: none; position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 6px; bottom: 0;
+      width: 2px; background: rgba(201,168,76,.25);
+    }
+    .timeline li { position: relative; margin-bottom: 36px; }
+    .timeline li::before {
+      content: ''; position: absolute; left: -33px; top: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--gold); border: 2px solid var(--navy);
+      box-shadow: 0 0 0 3px rgba(201,168,76,.3);
+    }
+    .timeline-year {
+      font-size: .75rem; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--gold); font-weight: 700; margin-bottom: 6px;
+    }
+    .timeline h4 { color: var(--white); font-size: 1rem; margin-bottom: 8px; }
+    .timeline p { color: rgba(255,255,255,.5); font-size: .875rem; line-height: 1.7; }
+    .about-image-stack { position: relative; }
+    .about-img-main {
+      width: 100%; border-radius: var(--radius);
+      object-fit: cover; height: 420px;
+      border: 3px solid rgba(201,168,76,.3);
+    }
+    .about-stat {
+      position: absolute; bottom: -20px; right: -20px;
+      background: var(--gold); color: var(--navy);
+      padding: 20px 28px; border-radius: var(--radius);
+      text-align: center;
+    }
+    .about-stat strong { display: block; font-family: 'Playfair Display', serif; font-size: 2rem; }
+    .about-stat span { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+    /* ─── TEAM ─── */
+    #team { background: var(--cream); }
+    .team-header { text-align: center; margin-bottom: 64px; }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 32px; max-width: 1100px; margin: 0 auto;
+    }
+    .team-card { text-align: center; }
+    .team-avatar {
+      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px;
+      object-fit: cover;
+      border: 3px solid rgba(201,168,76,.4);
+      transition: border-color .2s, transform .2s;
+    }
+    .team-card:hover .team-avatar { border-color: var(--gold); transform: scale(1.05); }
+    .team-card h4 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .team-card .role { font-size: .8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 16px; }
+    .team-socials { display: flex; justify-content: center; gap: 10px; }
+    .team-socials a {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--navy); color: rgba(255,255,255,.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; text-decoration: none; transition: all .2s;
+    }
+    .team-socials a:hover { background: var(--gold); color: var(--navy); }
+
+    /* ─── CONTACT ─── */
+    #contact { background: var(--white); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px;
+      max-width: 1100px; margin: 64px auto 0; align-items: start;
+    }
+    .contact-info { }
+    .contact-item { display: flex; gap: 16px; margin-bottom: 28px; }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(201,168,76,.12); display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .contact-icon i { color: var(--gold); font-size: 1rem; }
+    .contact-item h5 { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+    .contact-item p { color: var(--navy); font-size: .9rem; font-weight: 500; }
+    .form-group { margin-bottom: 20px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 14px 18px;
+      border: 1.5px solid rgba(13,31,60,.12); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem;
+      color: var(--text); background: var(--cream);
+      outline: none; transition: border-color .2s;
+      resize: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--gold); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group textarea { height: 140px; }
+    .btn-send {
+      width: 100%; padding: 15px; background: var(--navy);
+      color: var(--white); border: none; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-weight: 700;
+      font-size: .95rem; cursor: pointer; letter-spacing: .5px;
+      transition: background .2s, transform .15s;
+    }
+    .btn-send:hover { background: var(--navy-2); transform: translateY(-1px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy); color: rgba(255,255,255,.45);
+      padding: 32px 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px; border-top: 1px solid rgba(201,168,76,.15);
+    }
+    footer p { font-size: .82rem; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: rgba(255,255,255,.4); font-size: .82rem; text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-socials { display: flex; gap: 12px; }
+    .footer-socials a {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.45); display: flex; align-items: center;
+      justify-content: center; font-size: .8rem; text-decoration: none;
+      transition: all .2s;
+    }
+    .footer-socials a:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(6px); }
+    }
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .about-image-stack { display: none; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-brand" href="#top">
+    <img src="assets/images/logos/isotipo_unprg.png" alt="UNPRG Logo" onerror="this.style.display='none'" />
+    <div class="nav-brand-text">
+      <span>MiCertificadoUnprg</span>
+      <span>Universidad Nacional Pedro Ruiz Gallo</span>
     </div>
-  </div>
+  </a>
+  <a href="./authentication/login" class="btn-login text-white">
+    <i class="fas fa-sign-in-alt" style="margin-right:6px"></i>Iniciar sesión
+  </a>
 </nav>
-<!-- Masthead-->
-<header class="masthead">
-  <div class="container">
-    <div class="masthead-heading text-uppercase">Certificados</div>
-    <div class="masthead-subheading">Plataforma destinada para la consulta de autenticidad de certificados emitidos por la Facultad de Ingeniería Civil, Sistemas y Arquitectura</div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fas fa-shield-halved"></i>
+      Plataforma Oficial · UNPRG · Lambayeque
+    </div>
+    <h1>Mi<br /><em>Certificado</em> UNPRG </h1>
+    <p class="text-dark">
+      Plataforma institucional para la verificación y emisión de certificados
+      emitidos por la Universidad Nacional Pedro Ruiz Gallo,
+      única universidad pública de la Región Lambayeque, licenciada por SUNEDU.
+    </p>
+    <div class="hero-cta">
+      <a href="#services" class="btn-primary">
+        <i class="fas fa-certificate" style="margin-right:8px"></i>Verificar certificado
+      </a>
+      <a href="#about" class="btn-outline">Conocer más</a>
+    </div>
   </div>
-</header>
-<!-- Services-->
-<section class="page-section" id="services">
-  <div class="container">
-    <div class="text-center">
-      <h2 class="section-heading text-uppercase">Servicios</h2>
-    </div>
-    <div class="text-center d-flex">
-      <div class=" col-md-4">
-                        <span class="fa-stack fa-4x">
-                            <i class="fas fa-circle fa-stack-2x text-primary"></i>
-                            <i class="fas fa-magnifying-glass fa-stack-1x fa-inverse"></i>
-                        </span>
-        <h4 class="my-3">Generar certificado</h4>
-        <p class="text-muted">lorem ipsu</p>
-      </div>
-      <div class="col-md-4">
-                        <span class="fa-stack fa-4x">
-                            <i class="fas fa-circle fa-stack-2x text-primary"></i>
-                            <i class="fas fa-laptop fa-stack-1x fa-inverse"></i>
-                        </span>
-        <h4 class="my-3">Creacion de formatos</h4>
-        <p class="text-muted">Te brindamos recomendaciones personalizadas sobre las mejores prácticas agrícolas para combatir la roya y optimizar la salud de tus plantas. Estas recomendaciones se basan en las condiciones climáticas, la variedad de café y otras variables relevantes de tu plantación.</p>
-      </div>
-      <div class="col-md-4">
-                        <span class="fa-stack fa-4x">
-                            <i class="fas fa-circle fa-stack-2x text-primary"></i>
-                            <i class="fas fa-database fa-stack-1x fa-inverse"></i>
-                        </span>
-        <h4 class="my-3">Análisis de datos e informes</h4>
-        <p class="text-muted">Obtén informes detallados sobre la incidencia y severidad de la roya en tus plantaciones. Visualiza los datos de manera sencilla para comprender mejor el estado de tus cultivos y tomar decisiones informadas.</p>
-      </div>
-    </div>
+  <div class="hero-scroll">
+    <span><i class="fas fa-chevron-down"></i></span>
   </div>
 </section>
 
-<section class="page-section" id="about">
-  <div class="container">
-    <div class="text-center">
-      <h2 class="section-heading text-uppercase">Acerca de nosotros</h2>
-      <h3 class="section-subheading text-muted">Conoce un poco más de nosotros.</h3>
-    </div>
-    <ul class="timeline">
-      <li>
-        <div class="timeline-image"><img class="rounded-circle img-fluid" src="assets/img/about/1.jpg" alt="..." /></div>
-        <div class="timeline-panel">
-          <div class="timeline-heading">
-            <h4>2023</h4>
-            <h4 class="subheading">Creación de GreenGuard</h4>
-          </div>
-          <div class="timeline-body"><p class="text-muted">Se funda la empresa por un equipo de ingenieros y expertos en agricultura con la visión de revolucionar la detección de la roya en el café mediante inteligencia artificial. </p></div>
-        </div>
-      </li>
-      <li class="timeline-inverted">
-        <div class="timeline-image"><img class="rounded-circle img-fluid" src="assets/img/about/2.jpg" alt="..." /></div>
-        <div class="timeline-panel">
-          <div class="timeline-heading">
-            <h4>Mayo 2023</h4>
-            <h4 class="subheading">Desarrollo del prototipo</h4>
-          </div>
-          <div class="timeline-body"><p class="text-muted">Se desarrolla el prototipo inicial del software de detección de roya y se realizan pruebas piloto en pequeñas plantaciones de café.</p></div>
-        </div>
-      </li>
-      <li>
-        <div class="timeline-image"><img class="rounded-circle img-fluid" src="assets/img/about/3.jpg" alt="..." /></div>
-        <div class="timeline-panel">
-          <div class="timeline-heading">
-            <h4>Diciembre 2023</h4>
-            <h4 class="subheading">Lanzamiento</h4>
-          </div>
-          <div class="timeline-body"><p class="text-muted">Se lanza oficialmente la empresa y el software de detección de roya al mercado. Se participa en eventos agrícolas y se comienza a generar interés en el producto.</p></div>
-        </div>
-      </li>
-      <li class="timeline-inverted">
-        <div class="timeline-image"><img class="rounded-circle img-fluid" src="assets/img/about/4.jpg" alt="..." /></div>
-        <div class="timeline-panel">
-          <div class="timeline-heading">
-            <h4>Marzo 2024</h4>
-            <h4 class="subheading">Fase de expansión</h4>
-          </div>
-          <div class="timeline-body"><p class="text-muted">Se aumenta la base de clientes y se comienza a generar ingresos por suscripciones. Se establecen relaciones con empresas agrícolas y cooperativas cafetaleras.</p></div>
-        </div>
-      </li>
-      <li class="timeline-inverted">
-        <div class="timeline-image">
-          <h4>
-            !Se parte
-            <br />
-            de nuestra
-            <br />
-            historia!
-          </h4>
-        </div>
-      </li>
-    </ul>
-  </div>
-</section>
-<!-- Team-->
-<section class="page-section bg-light" id="team">
-  <div class="container">
-    <div class="text-center">
-      <h2 class="section-heading text-uppercase">Nuestro equipo.</h2>
-      <h3 class="section-subheading text-muted">Equipo de profesionales.</h3>
-    </div>
-    <div class="d-flex">
-      <div class="col-lg-4">
-        <div class="team-member">
-          <img class="mx-auto rounded-circle" src="assets/images/branding/ceo.png" alt="..." />
-          <h4>José Ballena</h4>
-          <p class="text-muted">CEO</p>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand Twitter Profile"><i class="fab fa-twitter"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand Facebook Profile"><i class="fab fa-facebook-f"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand LinkedIn Profile"><i class="fab fa-linkedin-in"></i></a>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="team-member">
-          <img class="mx-auto rounded-circle" src="assets/images/branding/cio.jpg" alt="..." />
-          <h4>Brayan Carrasco</h4>
-          <p class="text-muted">CIO</p>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Diana Petersen Twitter Profile"><i class="fab fa-twitter"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Diana Petersen Facebook Profile"><i class="fab fa-facebook-f"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Diana Petersen LinkedIn Profile"><i class="fab fa-linkedin-in"></i></a>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="team-member">
-          <img class="mx-auto rounded-circle" src="assets/images/branding/cmo.jpg" alt="..." />
-          <h4>Flavio Dávila</h4>
-          <p class="text-muted">CMO</p>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Larry Parker Twitter Profile"><i class="fab fa-twitter"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Larry Parker Facebook Profile"><i class="fab fa-facebook-f"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Larry Parker LinkedIn Profile"><i class="fab fa-linkedin-in"></i></a>
-        </div>
-      </div>
-    </div>
 
-    <div class="text-center">
-      <div class="col-lg-4">
-        <div class="team-member">
-          <img class="mx-auto rounded-circle" src="assets/images/branding/coo.png" alt="..." />
-          <h4>Jhonatan Rodríguez</h4>
-          <p class="text-muted">COO</p>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand Twitter Profile"><i class="fab fa-twitter"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand Facebook Profile"><i class="fab fa-facebook-f"></i></a>
-          <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Parveen Anand LinkedIn Profile"><i class="fab fa-linkedin-in"></i></a>
-        </div>
-      </div>
-    </div>
+<!-- FOOTER -->
+<footer>
+  <p>© 2024 CertUNPRG — Universidad Nacional Pedro Ruiz Gallo · Lambayeque, Perú</p>
+  <div class="footer-socials">
+    <a href="#!" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+    <a href="#!" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="#!" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
   </div>
-</section>
-<!-- Clients-->
-<div class="py-5">
-  <div class="container">
-    <div class="d-flex align-items-center">
-      <div class="col-md-3 col-sm-6 my-3">
-        <a href="#!"><img class="img-fluid img-brand d-block mx-auto" src="assets/img/logos/microsoft.svg" alt="..." aria-label="Microsoft Logo" /></a>
-      </div>
-      <div class="col-md-3 col-sm-6 my-3">
-        <a href="#!"><img class="img-fluid img-brand d-block mx-auto" src="assets/img/logos/google.svg" alt="..." aria-label="Google Logo" /></a>
-      </div>
-      <div class="col-md-3 col-sm-6 my-3">
-        <a href="#!"><img class="img-fluid img-brand d-block mx-auto" src="assets/img/logos/facebook.svg" alt="..." aria-label="Facebook Logo" /></a>
-      </div>
-      <div class="col-md-3 col-sm-6 my-3">
-        <a href="#!"><img class="img-fluid img-brand d-block mx-auto" src="assets/img/logos/ibm.svg" alt="..." aria-label="IBM Logo" /></a>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- Contact-->
-<section class="page-section" id="contact">
-  <div class="container">
-    <div class="text-center">
-      <h2 class="section-heading text-uppercase">Contact Us</h2>
-      <h3 class="section-subheading text-muted">Lorem ipsum dolor sit amet consectetur.</h3>
-    </div>
-    <!-- * * * * * * * * * * * * * * *-->
-    <!-- * * SB Forms Contact Form * *-->
-    <!-- * * * * * * * * * * * * * * *-->
-    <!-- This form is pre-integrated with SB Forms.-->
-    <!-- To make this form functional, sign up at-->
-    <!-- https://startbootstrap.com/solution/contact-forms-->
-    <!-- to get an API token!-->
-    <form id="contactForm" data-sb-form-api-token="API_TOKEN">
-      <div class="row align-items-stretch mb-5">
-        <div class="col-md-6">
-          <div class="form-group">
-            <!-- Name input-->
-            <input class="form-control" id="name" type="text" placeholder="Your Name *" data-sb-validations="required" />
-            <div class="invalid-feedback" data-sb-feedback="name:required">A name is required.</div>
-          </div>
-          <div class="form-group">
-            <!-- Email address input-->
-            <input class="form-control" id="email" type="email" placeholder="Your Email *" data-sb-validations="required,email" />
-            <div class="invalid-feedback" data-sb-feedback="email:required">An email is required.</div>
-            <div class="invalid-feedback" data-sb-feedback="email:email">Email is not valid.</div>
-          </div>
-          <div class="form-group mb-md-0">
-            <!-- Phone number input-->
-            <input class="form-control" id="phone" type="tel" placeholder="Your Phone *" data-sb-validations="required" />
-            <div class="invalid-feedback" data-sb-feedback="phone:required">A phone number is required.</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-group form-group-textarea mb-md-0">
-            <!-- Message input-->
-            <textarea class="form-control" id="message" placeholder="Your Message *" data-sb-validations="required"></textarea>
-            <div class="invalid-feedback" data-sb-feedback="message:required">A message is required.</div>
-          </div>
-        </div>
-      </div>
-      <!-- Submit success message-->
-      <!---->
-      <!-- This is what your users will see when the form-->
-      <!-- has successfully submitted-->
-      <div class="d-none" id="submitSuccessMessage">
-        <div class="text-center text-white mb-3">
-          <div class="fw-bolder">Form submission successful!</div>
-          To activate this form, sign up at
-          <br />
-          <a href="https://startbootstrap.com/solution/contact-forms">https://startbootstrap.com/solution/contact-forms</a>
-        </div>
-      </div>
-      <!-- Submit error message-->
-      <!---->
-      <!-- This is what your users will see when there is-->
-      <!-- an error submitting the form-->
-      <div class="d-none" id="submitErrorMessage"><div class="text-center text-danger mb-3">Error sending message!</div></div>
-      <!-- Submit Button-->
-      <div class="text-center"><button class="btn btn-primary btn-xl text-uppercase disabled" id="submitButton" type="submit">Send Message</button></div>
-    </form>
-  </div>
-</section>
-<!-- Footer-->
-<footer class="footer py-4">
-  <div class="container">
-    <div class="row align-items-center">
-      <div class="col-lg-4 text-lg-start">Copyright &copy; Your Website 2023</div>
-      <div class="col-lg-4 my-3 my-lg-0">
-        <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-        <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-        <a class="btn btn-dark btn-social mx-2" href="#!" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-      </div>
-      <div class="col-lg-4 text-lg-end">
-        <a class="link-dark text-decoration-none me-3" href="#!">Privacy Policy</a>
-        <a class="link-dark text-decoration-none" href="#!">Terms of Use</a>
-      </div>
-    </div>
+  <div class="footer-links">
+    <a href="#!">Política de privacidad</a>
+    <a href="#!">Términos de uso</a>
   </div>
 </footer>
 
+<script>
+  // Scroll-triggered fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) { el.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

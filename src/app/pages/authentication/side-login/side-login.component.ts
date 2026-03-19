@@ -3,19 +3,20 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { MaterialModule } from 'app/material.module';
-import { FormsModule } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-side-login',
+  standalone: true,
   imports: [RouterModule, MaterialModule, FormsModule, ReactiveFormsModule],
   templateUrl: './side-login.component.html',
 })
 export class AppSideLoginComponent {
+
   constructor(private router: Router) {}
 
   form = new FormGroup({
-    uname: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    uname: new FormControl('', [Validators.required, Validators.minLength(3)]),
     password: new FormControl('', [Validators.required]),
   });
 
@@ -24,6 +25,21 @@ export class AppSideLoginComponent {
   }
 
   submit() {
-    this.router.navigate(['']);
+
+    const usuario = this.form.value.uname;
+    const password = this.form.value.password;
+
+    if (usuario === 'admin' && password === 'admin') {
+
+      // redirige al dashboard
+      this.router.navigate(['/dashboard']);
+
+    } else {
+
+      alert('Usuario o contraseña incorrectos');
+
+    }
+
   }
+
 }
