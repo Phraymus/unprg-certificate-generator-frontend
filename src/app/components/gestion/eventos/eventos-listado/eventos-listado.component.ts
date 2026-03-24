@@ -193,7 +193,7 @@ export class EventosListadoComponent implements OnInit {
     };
 
     const dialogRef = this._matDialog.open(EventosRegistroComponent, {
-      width: '800px',
+      width: '1600px',
       maxWidth: '95vw',
       maxHeight: '90vh',
       data,
