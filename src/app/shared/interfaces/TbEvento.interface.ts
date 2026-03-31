@@ -12,4 +12,10 @@ export interface TbEvento {
   ctrlComprobante?: string;
   observaciones?: string;
   tbUsuario?: TbUsuario;
+  contenidoCertificado?: string;
+  tituloCertificado?: string;
+  fechaCertificado?: string; // LocalDate se mapea a string en formato ISO
+  numeroLibro?: number;
+  prefijoGrupo?: string;
+  tipoNumeracionGrupo?: string;
 }

@@ -95,6 +95,12 @@ export class EventosRegistroComponent implements OnInit {
       ctrlComprobante: [false],
       observaciones: ['', [Validators.maxLength(500)]],
       estado: ['', [Validators.required, Validators.maxLength(1)]],
+      contenidoCertificado: ['', [Validators.maxLength(1000)]],
+      tituloCertificado: ['', [Validators.maxLength(100)]],
+      fechaCertificado: [''],
+      prefijoGrupo: ['', [Validators.maxLength(100), Validators.maxLength(10)]],
+      tipoNumeracionGrupo: ['', [Validators.maxLength(1)]],
+      numeroLibro: [{value: null, disabled: false}, [Validators.min(1)]],
     }, {
       validators: this.dateRangeValidator
     });
@@ -176,6 +182,12 @@ export class EventosRegistroComponent implements OnInit {
       ctrlComprobante: ctrlComprobanteValue,
       observaciones: evento.observaciones || '',
       estado: evento.estado ?? '1',
+      contenidoCertificado: evento.contenidoCertificado || '',
+      tituloCertificado: evento.tituloCertificado || '',
+      fechaCertificado: evento.fechaCertificado ? this._dateUtil.strToDate(evento.fechaCertificado) : null,
+      prefijoGrupo: evento.prefijoGrupo || '',
+      tipoNumeracionGrupo: evento.tipoNumeracionGrupo || '',
+      numeroLibro: evento.numeroLibro ?? null,
     });
 
     const max = this.eventoForm.get('maxParticipantes');
@@ -214,6 +226,12 @@ export class EventosRegistroComponent implements OnInit {
       ctrlComprobante: ctrlComprobante ? '1' : '0',
       observaciones: formData.observaciones || null,
       estado: formData.estado,
+      contenidoCertificado: formData.contenidoCertificado || null,
+      tituloCertificado: formData.tituloCertificado || null,
+      fechaCertificado: formData.fechaCertificado ? this.formatDateToISO(formData.fechaCertificado) : null,
+      prefijoGrupo: formData.prefijoGrupo || null,
+      tipoNumeracionGrupo: formData.tipoNumeracionGrupo || null,
+      numeroLibro: formData.numeroLibro ?? null,
     };
 
     if (this.isEditMode) {

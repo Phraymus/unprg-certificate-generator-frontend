@@ -13,7 +13,7 @@
           Fechas: {{ data.evento.fechaInicio }} - {{ data.evento.fechaFin }}</small>
         <h6 class="mt-4">
           Cupos disponibles:
-          {{countParticipantes()}}
+          {{ data.evento.ctrlGrupos === '1' ? countParticipantes() : '∞' }}
         </h6>
       </div>
     </mat-card-title>
